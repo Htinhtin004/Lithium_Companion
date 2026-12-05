@@ -1,0 +1,15 @@
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+.pytest_cache/
+node_modules/
+validator_cli.jar
+validation-outcome.json
+terminology-check.md
+!docs/terminology-check.md
+_site/
+.DS_Store
+Thumbs.db
+.idea/
+.vscode/
