@@ -1,0 +1,46 @@
+{
+  "resourceType": "ValueSet",
+  "id": "lithium-interacting-drug-classes",
+  "url": "https://lithium-companion.example/fhir/ValueSet/lithium-interacting-drug-classes",
+  "version": "2.0.0",
+  "name": "LithiumInteractingDrugClasses",
+  "title": "Lithium Interacting Drug Classes",
+  "status": "draft",
+  "experimental": true,
+  "date": "2026-12-07",
+  "publisher": "Lithium Companion team, HPI Digital Health Interoperability 2026/27",
+  "description": "WHO ATC classes known to raise serum lithium. A drug matches when its ATC code starts with one of these class codes.",
+  "compose": {
+    "include": [
+      {
+        "system": "http://www.whocc.no/atc",
+        "concept": [
+          {
+            "code": "M01A",
+            "display": "ANTIINFLAMMATORY AND ANTIRHEUMATIC PRODUCTS, NON-STEROIDS"
+          },
+          {
+            "code": "C09A",
+            "display": "ACE INHIBITORS, PLAIN"
+          },
+          {
+            "code": "C09B",
+            "display": "ACE INHIBITORS, COMBINATIONS"
+          },
+          {
+            "code": "C09C",
+            "display": "ANGIOTENSIN II RECEPTOR BLOCKERS (ARBs), PLAIN"
+          },
+          {
+            "code": "C09D",
+            "display": "ANGIOTENSIN II RECEPTOR BLOCKERS (ARBs), COMBINATIONS"
+          },
+          {
+            "code": "C03A",
+            "display": "LOW-CEILING DIURETICS, THIAZIDES"
+          }
+        ]
+      }
+    ]
+  }
+}

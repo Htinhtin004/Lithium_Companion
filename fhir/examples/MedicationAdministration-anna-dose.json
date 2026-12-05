@@ -1,0 +1,53 @@
+{
+  "resourceType": "MedicationAdministration",
+  "id": "anna-dose-3",
+  "status": "completed",
+  "medicationCodeableConcept": {
+    "coding": [
+      {
+        "system": "http://snomed.info/sct",
+        "code": "765613007",
+        "display": "Lithium carbonate 400 mg prolonged-release oral tablet"
+      },
+      {
+        "system": "http://www.whocc.no/atc",
+        "code": "N05AN01",
+        "display": "lithium"
+      },
+      {
+        "system": "http://fhir.de/CodeSystem/bfarm/atc",
+        "code": "N05AN01",
+        "display": "Lithium"
+      }
+    ],
+    "text": "Lithium carbonate 400 mg prolonged-release tablet"
+  },
+  "subject": {
+    "reference": "Patient/anna"
+  },
+  "effectiveDateTime": "2026-12-06T20:01:00+01:00",
+  "performer": [
+    {
+      "actor": {
+        "reference": "Patient/anna"
+      }
+    }
+  ],
+  "dosage": {
+    "route": {
+      "coding": [
+        {
+          "system": "http://snomed.info/sct",
+          "code": "26643006",
+          "display": "Oral route"
+        }
+      ]
+    },
+    "dose": {
+      "value": 800,
+      "unit": "mg",
+      "system": "http://unitsofmeasure.org",
+      "code": "mg"
+    }
+  }
+}

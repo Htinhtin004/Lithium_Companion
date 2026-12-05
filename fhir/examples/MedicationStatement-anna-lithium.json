@@ -1,0 +1,76 @@
+{
+  "resourceType": "MedicationStatement",
+  "id": "anna-lithium",
+  "meta": {
+    "profile": [
+      "http://hl7.org/fhir/uv/ips/StructureDefinition/MedicationStatement-uv-ips"
+    ]
+  },
+  "status": "active",
+  "medicationCodeableConcept": {
+    "coding": [
+      {
+        "system": "http://snomed.info/sct",
+        "code": "765613007",
+        "display": "Lithium carbonate 400 mg prolonged-release oral tablet"
+      },
+      {
+        "system": "http://www.whocc.no/atc",
+        "code": "N05AN01",
+        "display": "lithium"
+      },
+      {
+        "system": "http://fhir.de/CodeSystem/bfarm/atc",
+        "code": "N05AN01",
+        "display": "Lithium"
+      }
+    ],
+    "text": "Lithium carbonate 400 mg prolonged-release tablet"
+  },
+  "subject": {
+    "reference": "Patient/anna"
+  },
+  "effectivePeriod": {
+    "start": "2022-05-01"
+  },
+  "dateAsserted": "2022-05-01",
+  "reasonReference": [
+    {
+      "reference": "Condition/anna-bipolar"
+    }
+  ],
+  "dosage": [
+    {
+      "text": "2 x 400 mg (800 mg) once daily at 20:00",
+      "timing": {
+        "repeat": {
+          "frequency": 1,
+          "period": 1,
+          "periodUnit": "d",
+          "timeOfDay": [
+            "20:00:00"
+          ]
+        }
+      },
+      "route": {
+        "coding": [
+          {
+            "system": "http://snomed.info/sct",
+            "code": "26643006",
+            "display": "Oral route"
+          }
+        ]
+      },
+      "doseAndRate": [
+        {
+          "doseQuantity": {
+            "value": 800,
+            "unit": "mg",
+            "system": "http://unitsofmeasure.org",
+            "code": "mg"
+          }
+        }
+      ]
+    }
+  ]
+}

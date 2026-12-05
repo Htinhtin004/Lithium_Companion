@@ -1,0 +1,31 @@
+{
+  "resourceType": "MedicationRequest",
+  "id": "anna-ibuprofen",
+  "status": "cancelled",
+  "intent": "proposal",
+  "medicationCodeableConcept": {
+    "coding": [
+      {
+        "system": "http://www.whocc.no/atc",
+        "code": "M01AE01",
+        "display": "ibuprofen"
+      }
+    ],
+    "text": "Ibuprofen 400 mg tablet"
+  },
+  "subject": {
+    "reference": "Patient/anna"
+  },
+  "authoredOn": "2026-12-08T16:40:00+01:00",
+  "requester": {
+    "display": "Walk-in clinic (fictitious)"
+  },
+  "dosageInstruction": [
+    {
+      "text": "400 mg up to three times daily for ankle sprain"
+    }
+  ],
+  "statusReason": {
+    "text": "Replaced by paracetamol after lithium interaction alert"
+  }
+}

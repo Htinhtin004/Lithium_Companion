@@ -1,0 +1,74 @@
+{
+  "resourceType": "ValueSet",
+  "id": "lithium-companion-units",
+  "url": "https://lithium-companion.example/fhir/ValueSet/lithium-companion-units",
+  "version": "2.0.0",
+  "name": "LithiumCompanionUnits",
+  "title": "Lithium Companion UCUM Units",
+  "status": "draft",
+  "experimental": true,
+  "date": "2026-12-07",
+  "publisher": "Lithium Companion team, HPI Digital Health Interoperability 2026/27",
+  "description": "UCUM units accepted for monitoring results, including German conventional units (creatinine mg/dL, TSH mIU/L as m[IU]/L).",
+  "compose": {
+    "include": [
+      {
+        "system": "http://unitsofmeasure.org",
+        "concept": [
+          {
+            "code": "mmol/L",
+            "display": "millimole per liter"
+          },
+          {
+            "code": "umol/L",
+            "display": "micromole per liter"
+          },
+          {
+            "code": "mg/dL",
+            "display": "milligram per deciliter"
+          },
+          {
+            "code": "mL/min/{1.73_m2}",
+            "display": "milliliter per minute per 1.73 square meter"
+          },
+          {
+            "code": "m[IU]/L",
+            "display": "milli international unit per liter"
+          },
+          {
+            "code": "ng/dL",
+            "display": "nanogram per deciliter"
+          },
+          {
+            "code": "h",
+            "display": "hour"
+          },
+          {
+            "code": "kg",
+            "display": "kilogram"
+          },
+          {
+            "code": "cm",
+            "display": "centimeter"
+          },
+          {
+            "code": "Cel",
+            "display": "degree Celsius"
+          },
+          {
+            "code": "{score}",
+            "display": "score"
+          },
+          {
+            "code": "mg",
+            "display": "milligram"
+          },
+          {
+            "code": "%",
+            "display": "percent"
+          }
+        ]
+      }
+    ]
+  }
+}

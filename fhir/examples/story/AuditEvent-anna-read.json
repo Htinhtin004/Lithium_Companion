@@ -1,0 +1,32 @@
+{
+  "resourceType": "AuditEvent",
+  "id": "anna-audit-1",
+  "type": {
+    "system": "http://terminology.hl7.org/CodeSystem/audit-event-type",
+    "code": "rest",
+    "display": "RESTful Operation"
+  },
+  "action": "R",
+  "recorded": "2026-12-11T15:01:00+01:00",
+  "outcome": "0",
+  "agent": [
+    {
+      "who": {
+        "reference": "Practitioner/dr-weber"
+      },
+      "requestor": true
+    }
+  ],
+  "source": {
+    "observer": {
+      "reference": "Device/lithium-companion-app"
+    }
+  },
+  "entity": [
+    {
+      "what": {
+        "reference": "Patient/anna"
+      }
+    }
+  ]
+}

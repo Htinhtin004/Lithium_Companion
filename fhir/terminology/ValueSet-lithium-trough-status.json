@@ -1,0 +1,34 @@
+{
+  "resourceType": "ValueSet",
+  "id": "lithium-trough-status",
+  "url": "https://lithium-companion.example/fhir/ValueSet/lithium-trough-status",
+  "version": "2.0.0",
+  "name": "LithiumTroughStatus",
+  "title": "Lithium Trough Status",
+  "status": "draft",
+  "experimental": true,
+  "date": "2026-12-07",
+  "publisher": "Lithium Companion team, HPI Digital Health Interoperability 2026/27",
+  "description": "Whether a lithium sample was a valid 12-hour trough.",
+  "compose": {
+    "include": [
+      {
+        "system": "https://lithium-companion.example/fhir/CodeSystem/lithium-companion",
+        "concept": [
+          {
+            "code": "valid-trough",
+            "display": "Valid 12-hour trough (10 to 14 h after last dose)"
+          },
+          {
+            "code": "outside-window",
+            "display": "Sample outside the 10 to 14 h trough window"
+          },
+          {
+            "code": "timing-unknown",
+            "display": "Time of last dose unknown"
+          }
+        ]
+      }
+    ]
+  }
+}

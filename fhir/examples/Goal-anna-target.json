@@ -1,0 +1,41 @@
+{
+  "resourceType": "Goal",
+  "id": "anna-goal",
+  "lifecycleStatus": "active",
+  "description": {
+    "text": "Serum lithium 0.6-0.8 mmol/L (12-hour trough)"
+  },
+  "subject": {
+    "reference": "Patient/anna"
+  },
+  "target": [
+    {
+      "measure": {
+        "coding": [
+          {
+            "system": "http://loinc.org",
+            "code": "74806-1",
+            "display": "Lithium [Moles/volume] in Serum or Plasma --trough"
+          }
+        ]
+      },
+      "detailRange": {
+        "low": {
+          "value": 0.6,
+          "unit": "mmol/L",
+          "system": "http://unitsofmeasure.org",
+          "code": "mmol/L"
+        },
+        "high": {
+          "value": 0.8,
+          "unit": "mmol/L",
+          "system": "http://unitsofmeasure.org",
+          "code": "mmol/L"
+        }
+      }
+    }
+  ],
+  "expressedBy": {
+    "reference": "Practitioner/dr-weber"
+  }
+}

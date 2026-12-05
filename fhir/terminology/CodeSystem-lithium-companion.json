@@ -1,0 +1,63 @@
+{
+  "resourceType": "CodeSystem",
+  "id": "lithium-companion",
+  "url": "https://lithium-companion.example/fhir/CodeSystem/lithium-companion",
+  "version": "2.0.0",
+  "name": "LithiumCompanionConcepts",
+  "title": "Lithium Companion Concepts",
+  "status": "draft",
+  "experimental": true,
+  "date": "2026-12-07",
+  "publisher": "Lithium Companion team, HPI Digital Health Interoperability 2026/27",
+  "description": "Concepts with no suitable standard code: trough timing, derived hours since last dose, daily mood self-rating, risk-day assessment, Lithium Twin forecast and quality measure.",
+  "caseSensitive": true,
+  "content": "complete",
+  "count": 10,
+  "concept": [
+    {
+      "code": "trough-status",
+      "display": "Trough sample timing status",
+      "definition": "Whether a lithium sample was drawn inside the 12-hour trough window."
+    },
+    {
+      "code": "valid-trough",
+      "display": "Valid 12-hour trough (10 to 14 h after last dose)"
+    },
+    {
+      "code": "outside-window",
+      "display": "Sample outside the 10 to 14 h trough window"
+    },
+    {
+      "code": "timing-unknown",
+      "display": "Time of last dose unknown"
+    },
+    {
+      "code": "hours-since-last-dose",
+      "display": "Hours between last lithium dose and blood sample",
+      "definition": "Derived from LOINC 29637-6 (time of last dose) and the specimen time."
+    },
+    {
+      "code": "mood-rating",
+      "display": "Daily mood self-rating (-3 very low to +3 very high)"
+    },
+    {
+      "code": "risk-day",
+      "display": "Lithium risk-day assessment",
+      "definition": "Combined daily assessment of toxicity and relapse risk by the rules engine."
+    },
+    {
+      "code": "lithium-twin",
+      "display": "Lithium Twin pharmacokinetic forecast",
+      "definition": "Model-based forecast of the serum lithium trough under a what-if scenario."
+    },
+    {
+      "code": "heat-day",
+      "display": "Forecast heat day (maximum temperature at or above threshold)"
+    },
+    {
+      "code": "monitoring-standard",
+      "display": "Lithium monitoring standard met",
+      "definition": "Quality measure population for lithium, renal and thyroid monitoring."
+    }
+  ]
+}

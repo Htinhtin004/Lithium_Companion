@@ -1,0 +1,41 @@
+{
+  "resourceType": "ServiceRequest",
+  "id": "anna-urgent-level",
+  "status": "completed",
+  "intent": "order",
+  "priority": "urgent",
+  "code": {
+    "coding": [
+      {
+        "system": "http://loinc.org",
+        "code": "74806-1",
+        "display": "Lithium [Moles/volume] in Serum or Plasma --trough"
+      }
+    ]
+  },
+  "subject": {
+    "reference": "Patient/anna"
+  },
+  "authoredOn": "2026-12-10T09:10:00+01:00",
+  "requester": {
+    "reference": "Practitioner/dr-weber"
+  },
+  "reasonCode": [
+    {
+      "text": "Suspected lithium toxicity (risk-day alert red)"
+    }
+  ],
+  "supportingInfo": [
+    {
+      "reference": "RiskAssessment/anna-riskday-thu"
+    },
+    {
+      "reference": "MedicationAdministration/anna-dose-thu"
+    }
+  ],
+  "note": [
+    {
+      "text": "Take blood 12 h after the evening dose; last dose time travels with the order."
+    }
+  ]
+}

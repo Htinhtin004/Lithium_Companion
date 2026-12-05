@@ -1,0 +1,28 @@
+{
+  "resourceType": "MedicationRequest",
+  "id": "peter-ramipril",
+  "status": "active",
+  "intent": "order",
+  "medicationCodeableConcept": {
+    "coding": [
+      {
+        "system": "http://www.whocc.no/atc",
+        "code": "C09AA05",
+        "display": "ramipril"
+      }
+    ],
+    "text": "Ramipril 5 mg tablet"
+  },
+  "subject": {
+    "reference": "Patient/peter"
+  },
+  "authoredOn": "2026-11-30T11:20:00+01:00",
+  "requester": {
+    "reference": "Practitioner/dr-koch"
+  },
+  "dosageInstruction": [
+    {
+      "text": "5 mg once daily in the morning"
+    }
+  ]
+}

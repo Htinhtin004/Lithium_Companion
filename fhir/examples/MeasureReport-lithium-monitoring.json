@@ -1,0 +1,152 @@
+{
+  "resourceType": "MeasureReport",
+  "id": "lithium-monitoring-2026-12-07",
+  "status": "complete",
+  "type": "summary",
+  "measure": "https://lithium-companion.example/fhir/Measure/lithium-monitoring",
+  "date": "2026-12-07T09:00:00+01:00",
+  "period": {
+    "start": "2026-06-08",
+    "end": "2026-12-07"
+  },
+  "reporter": {
+    "reference": "Organization/pia-potsdam"
+  },
+  "group": [
+    {
+      "id": "lithium",
+      "code": {
+        "coding": [
+          {
+            "system": "https://lithium-companion.example/fhir/CodeSystem/lithium-companion",
+            "code": "monitoring-standard",
+            "display": "Lithium monitoring standard met"
+          }
+        ],
+        "text": "Lithium level within 6 months (3 if high risk)"
+      },
+      "population": [
+        {
+          "code": {
+            "coding": [
+              {
+                "system": "http://terminology.hl7.org/CodeSystem/measure-population",
+                "code": "denominator",
+                "display": "Denominator"
+              }
+            ]
+          },
+          "count": 5
+        },
+        {
+          "code": {
+            "coding": [
+              {
+                "system": "http://terminology.hl7.org/CodeSystem/measure-population",
+                "code": "numerator",
+                "display": "Numerator"
+              }
+            ]
+          },
+          "count": 4
+        }
+      ],
+      "measureScore": {
+        "value": 80.0,
+        "unit": "%",
+        "system": "http://unitsofmeasure.org",
+        "code": "%"
+      }
+    },
+    {
+      "id": "renal",
+      "code": {
+        "coding": [
+          {
+            "system": "https://lithium-companion.example/fhir/CodeSystem/lithium-companion",
+            "code": "monitoring-standard",
+            "display": "Lithium monitoring standard met"
+          }
+        ],
+        "text": "eGFR within 6 months"
+      },
+      "population": [
+        {
+          "code": {
+            "coding": [
+              {
+                "system": "http://terminology.hl7.org/CodeSystem/measure-population",
+                "code": "denominator",
+                "display": "Denominator"
+              }
+            ]
+          },
+          "count": 5
+        },
+        {
+          "code": {
+            "coding": [
+              {
+                "system": "http://terminology.hl7.org/CodeSystem/measure-population",
+                "code": "numerator",
+                "display": "Numerator"
+              }
+            ]
+          },
+          "count": 4
+        }
+      ],
+      "measureScore": {
+        "value": 80.0,
+        "unit": "%",
+        "system": "http://unitsofmeasure.org",
+        "code": "%"
+      }
+    },
+    {
+      "id": "thyroid",
+      "code": {
+        "coding": [
+          {
+            "system": "https://lithium-companion.example/fhir/CodeSystem/lithium-companion",
+            "code": "monitoring-standard",
+            "display": "Lithium monitoring standard met"
+          }
+        ],
+        "text": "TSH within 6 months"
+      },
+      "population": [
+        {
+          "code": {
+            "coding": [
+              {
+                "system": "http://terminology.hl7.org/CodeSystem/measure-population",
+                "code": "denominator",
+                "display": "Denominator"
+              }
+            ]
+          },
+          "count": 5
+        },
+        {
+          "code": {
+            "coding": [
+              {
+                "system": "http://terminology.hl7.org/CodeSystem/measure-population",
+                "code": "numerator",
+                "display": "Numerator"
+              }
+            ]
+          },
+          "count": 3
+        }
+      ],
+      "measureScore": {
+        "value": 60.0,
+        "unit": "%",
+        "system": "http://unitsofmeasure.org",
+        "code": "%"
+      }
+    }
+  ]
+}

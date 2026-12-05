@@ -1,0 +1,58 @@
+{
+  "resourceType": "Patient",
+  "id": "anna",
+  "meta": {
+    "profile": [
+      "http://hl7.org/fhir/uv/ips/StructureDefinition/Patient-uv-ips"
+    ]
+  },
+  "identifier": [
+    {
+      "use": "official",
+      "type": {
+        "coding": [
+          {
+            "system": "http://fhir.de/CodeSystem/identifier-type-de-basis",
+            "code": "KVZ10",
+            "display": "Krankenversichertennummer"
+          }
+        ]
+      },
+      "system": "http://fhir.de/sid/gkv/kvid-10",
+      "value": "A123456780"
+    }
+  ],
+  "active": true,
+  "name": [
+    {
+      "use": "official",
+      "family": "Muster",
+      "given": [
+        "Anna"
+      ]
+    }
+  ],
+  "gender": "female",
+  "birthDate": "1992-03-14",
+  "address": [
+    {
+      "use": "home",
+      "city": "Potsdam",
+      "postalCode": "14482",
+      "country": "DE"
+    }
+  ],
+  "communication": [
+    {
+      "language": {
+        "coding": [
+          {
+            "system": "urn:ietf:bcp:47",
+            "code": "de"
+          }
+        ]
+      },
+      "preferred": true
+    }
+  ]
+}

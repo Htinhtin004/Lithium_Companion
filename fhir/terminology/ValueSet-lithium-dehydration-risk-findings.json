@@ -1,0 +1,46 @@
+{
+  "resourceType": "ValueSet",
+  "id": "lithium-dehydration-risk-findings",
+  "url": "https://lithium-companion.example/fhir/ValueSet/lithium-dehydration-risk-findings",
+  "version": "2.0.0",
+  "name": "LithiumDehydrationRiskFindings",
+  "title": "Lithium Dehydration Risk Findings",
+  "status": "draft",
+  "experimental": true,
+  "date": "2026-12-07",
+  "publisher": "Lithium Companion team, HPI Digital Health Interoperability 2026/27",
+  "description": "SNOMED CT findings that reduce body water or renal lithium clearance.",
+  "compose": {
+    "include": [
+      {
+        "system": "http://snomed.info/sct",
+        "concept": [
+          {
+            "code": "62315008",
+            "display": "Diarrhea"
+          },
+          {
+            "code": "422400008",
+            "display": "Vomiting"
+          },
+          {
+            "code": "386661006",
+            "display": "Fever"
+          },
+          {
+            "code": "249477003",
+            "display": "Increased thirst"
+          },
+          {
+            "code": "28442001",
+            "display": "Polyuria"
+          },
+          {
+            "code": "34095006",
+            "display": "Dehydration"
+          }
+        ]
+      }
+    ]
+  }
+}

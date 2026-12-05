@@ -1,0 +1,50 @@
+{
+  "resourceType": "RiskAssessment",
+  "id": "anna-riskday-thu",
+  "status": "final",
+  "code": {
+    "coding": [
+      {
+        "system": "https://lithium-companion.example/fhir/CodeSystem/lithium-companion",
+        "code": "risk-day",
+        "display": "Lithium risk-day assessment"
+      }
+    ]
+  },
+  "subject": {
+    "reference": "Patient/anna"
+  },
+  "occurrenceDateTime": "2026-12-10T07:30:00+01:00",
+  "performer": {
+    "reference": "Device/lithium-companion-app"
+  },
+  "basis": [
+    {
+      "reference": "Observation/anna-diarrhea-wed"
+    },
+    {
+      "reference": "Observation/anna-tremor-thu"
+    },
+    {
+      "reference": "Observation/anna-lithium-7"
+    }
+  ],
+  "prediction": [
+    {
+      "outcome": {
+        "text": "Possible lithium toxicity"
+      },
+      "qualitativeRisk": {
+        "coding": [
+          {
+            "system": "http://terminology.hl7.org/CodeSystem/risk-probability",
+            "code": "high",
+            "display": "High likelihood"
+          }
+        ]
+      },
+      "rationale": "Heat day + diarrhoea + new tremor (rules R5, R6, R8)."
+    }
+  ],
+  "mitigation": "Urgent lithium level, urea and electrolytes; contact clinic today; follow crisis plan."
+}

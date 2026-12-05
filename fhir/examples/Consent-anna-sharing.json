@@ -1,0 +1,525 @@
+{
+  "resourceType": "Consent",
+  "id": "anna-consent",
+  "status": "active",
+  "scope": {
+    "coding": [
+      {
+        "system": "http://terminology.hl7.org/CodeSystem/consentscope",
+        "code": "patient-privacy",
+        "display": "Privacy Consent"
+      }
+    ]
+  },
+  "category": [
+    {
+      "coding": [
+        {
+          "system": "http://loinc.org",
+          "code": "59284-0",
+          "display": "Consent Document"
+        }
+      ]
+    }
+  ],
+  "patient": {
+    "reference": "Patient/anna"
+  },
+  "dateTime": "2026-08-09T10:00:00+02:00",
+  "performer": [
+    {
+      "reference": "Patient/anna"
+    }
+  ],
+  "policyRule": {
+    "coding": [
+      {
+        "system": "http://terminology.hl7.org/CodeSystem/v3-ActCode",
+        "code": "OPTIN",
+        "display": "opt-in"
+      }
+    ],
+    "text": "GDPR Art. 9(2)(a) explicit consent"
+  },
+  "provision": {
+    "type": "deny",
+    "provision": [
+      {
+        "id": "psychiatrist",
+        "type": "permit",
+        "actor": [
+          {
+            "role": {
+              "coding": [
+                {
+                  "system": "http://terminology.hl7.org/CodeSystem/v3-ParticipationType",
+                  "code": "IRCP",
+                  "display": "information recipient"
+                }
+              ]
+            },
+            "reference": {
+              "reference": "Practitioner/dr-weber"
+            }
+          }
+        ],
+        "purpose": [
+          {
+            "system": "http://terminology.hl7.org/CodeSystem/v3-ActReason",
+            "code": "TREAT",
+            "display": "treatment"
+          }
+        ]
+      },
+      {
+        "id": "gp-records",
+        "type": "permit",
+        "actor": [
+          {
+            "role": {
+              "coding": [
+                {
+                  "system": "http://terminology.hl7.org/CodeSystem/v3-ParticipationType",
+                  "code": "IRCP",
+                  "display": "information recipient"
+                }
+              ]
+            },
+            "reference": {
+              "reference": "Practitioner/dr-koch"
+            }
+          }
+        ],
+        "purpose": [
+          {
+            "system": "http://terminology.hl7.org/CodeSystem/v3-ActReason",
+            "code": "TREAT",
+            "display": "treatment"
+          }
+        ],
+        "class": [
+          {
+            "system": "http://hl7.org/fhir/resource-types",
+            "code": "Condition"
+          },
+          {
+            "system": "http://hl7.org/fhir/resource-types",
+            "code": "MedicationStatement"
+          },
+          {
+            "system": "http://hl7.org/fhir/resource-types",
+            "code": "MedicationRequest"
+          },
+          {
+            "system": "http://hl7.org/fhir/resource-types",
+            "code": "Flag"
+          },
+          {
+            "system": "http://hl7.org/fhir/resource-types",
+            "code": "AllergyIntolerance"
+          },
+          {
+            "system": "http://hl7.org/fhir/resource-types",
+            "code": "CarePlan"
+          },
+          {
+            "system": "http://hl7.org/fhir/resource-types",
+            "code": "Goal"
+          },
+          {
+            "system": "http://hl7.org/fhir/resource-types",
+            "code": "DetectedIssue"
+          }
+        ]
+      },
+      {
+        "id": "gp-labs",
+        "type": "permit",
+        "actor": [
+          {
+            "role": {
+              "coding": [
+                {
+                  "system": "http://terminology.hl7.org/CodeSystem/v3-ParticipationType",
+                  "code": "IRCP",
+                  "display": "information recipient"
+                }
+              ]
+            },
+            "reference": {
+              "reference": "Practitioner/dr-koch"
+            }
+          }
+        ],
+        "purpose": [
+          {
+            "system": "http://terminology.hl7.org/CodeSystem/v3-ActReason",
+            "code": "TREAT",
+            "display": "treatment"
+          }
+        ],
+        "class": [
+          {
+            "system": "http://hl7.org/fhir/resource-types",
+            "code": "Observation"
+          }
+        ],
+        "code": [
+          {
+            "coding": [
+              {
+                "system": "http://loinc.org",
+                "code": "14334-7",
+                "display": "Lithium [Moles/volume] in Serum or Plasma"
+              }
+            ]
+          },
+          {
+            "coding": [
+              {
+                "system": "http://loinc.org",
+                "code": "98979-8",
+                "display": "Glomerular filtration rate [Volume Rate/Area] in Serum, Plasma or Blood by Creatinine-based formula (CKD-EPI 2021)/1.73 sq M"
+              }
+            ]
+          },
+          {
+            "coding": [
+              {
+                "system": "http://loinc.org",
+                "code": "2160-0",
+                "display": "Creatinine [Mass/volume] in Serum or Plasma"
+              }
+            ]
+          },
+          {
+            "coding": [
+              {
+                "system": "http://loinc.org",
+                "code": "2951-2",
+                "display": "Sodium [Moles/volume] in Serum or Plasma"
+              }
+            ]
+          },
+          {
+            "coding": [
+              {
+                "system": "http://loinc.org",
+                "code": "2000-8",
+                "display": "Calcium [Moles/volume] in Serum or Plasma"
+              }
+            ]
+          },
+          {
+            "coding": [
+              {
+                "system": "http://loinc.org",
+                "code": "3016-3",
+                "display": "Thyrotropin [Units/volume] in Serum or Plasma"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "pharmacy-records",
+        "type": "permit",
+        "actor": [
+          {
+            "role": {
+              "coding": [
+                {
+                  "system": "http://terminology.hl7.org/CodeSystem/v3-ParticipationType",
+                  "code": "IRCP",
+                  "display": "information recipient"
+                }
+              ]
+            },
+            "reference": {
+              "reference": "Organization/apotheke-am-markt"
+            }
+          }
+        ],
+        "purpose": [
+          {
+            "system": "http://terminology.hl7.org/CodeSystem/v3-ActReason",
+            "code": "TREAT",
+            "display": "treatment"
+          }
+        ],
+        "class": [
+          {
+            "system": "http://hl7.org/fhir/resource-types",
+            "code": "MedicationStatement"
+          },
+          {
+            "system": "http://hl7.org/fhir/resource-types",
+            "code": "MedicationRequest"
+          },
+          {
+            "system": "http://hl7.org/fhir/resource-types",
+            "code": "Flag"
+          },
+          {
+            "system": "http://hl7.org/fhir/resource-types",
+            "code": "AllergyIntolerance"
+          },
+          {
+            "system": "http://hl7.org/fhir/resource-types",
+            "code": "DetectedIssue"
+          }
+        ]
+      },
+      {
+        "id": "pharmacy-labs",
+        "type": "permit",
+        "actor": [
+          {
+            "role": {
+              "coding": [
+                {
+                  "system": "http://terminology.hl7.org/CodeSystem/v3-ParticipationType",
+                  "code": "IRCP",
+                  "display": "information recipient"
+                }
+              ]
+            },
+            "reference": {
+              "reference": "Organization/apotheke-am-markt"
+            }
+          }
+        ],
+        "purpose": [
+          {
+            "system": "http://terminology.hl7.org/CodeSystem/v3-ActReason",
+            "code": "TREAT",
+            "display": "treatment"
+          }
+        ],
+        "class": [
+          {
+            "system": "http://hl7.org/fhir/resource-types",
+            "code": "Observation"
+          }
+        ],
+        "code": [
+          {
+            "coding": [
+              {
+                "system": "http://loinc.org",
+                "code": "14334-7",
+                "display": "Lithium [Moles/volume] in Serum or Plasma"
+              }
+            ]
+          },
+          {
+            "coding": [
+              {
+                "system": "http://loinc.org",
+                "code": "98979-8",
+                "display": "Glomerular filtration rate [Volume Rate/Area] in Serum, Plasma or Blood by Creatinine-based formula (CKD-EPI 2021)/1.73 sq M"
+              }
+            ]
+          },
+          {
+            "coding": [
+              {
+                "system": "http://loinc.org",
+                "code": "2160-0",
+                "display": "Creatinine [Mass/volume] in Serum or Plasma"
+              }
+            ]
+          },
+          {
+            "coding": [
+              {
+                "system": "http://loinc.org",
+                "code": "2951-2",
+                "display": "Sodium [Moles/volume] in Serum or Plasma"
+              }
+            ]
+          },
+          {
+            "coding": [
+              {
+                "system": "http://loinc.org",
+                "code": "2000-8",
+                "display": "Calcium [Moles/volume] in Serum or Plasma"
+              }
+            ]
+          },
+          {
+            "coding": [
+              {
+                "system": "http://loinc.org",
+                "code": "3016-3",
+                "display": "Thyrotropin [Units/volume] in Serum or Plasma"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "emergency",
+        "type": "permit",
+        "purpose": [
+          {
+            "system": "http://terminology.hl7.org/CodeSystem/v3-ActReason",
+            "code": "ETREAT",
+            "display": "Emergency Treatment"
+          }
+        ],
+        "class": [
+          {
+            "system": "http://hl7.org/fhir/resource-types",
+            "code": "MedicationStatement"
+          },
+          {
+            "system": "http://hl7.org/fhir/resource-types",
+            "code": "Flag"
+          },
+          {
+            "system": "http://hl7.org/fhir/resource-types",
+            "code": "AllergyIntolerance"
+          },
+          {
+            "system": "http://hl7.org/fhir/resource-types",
+            "code": "CarePlan"
+          }
+        ]
+      },
+      {
+        "id": "emergency-labs",
+        "type": "permit",
+        "purpose": [
+          {
+            "system": "http://terminology.hl7.org/CodeSystem/v3-ActReason",
+            "code": "ETREAT",
+            "display": "Emergency Treatment"
+          }
+        ],
+        "class": [
+          {
+            "system": "http://hl7.org/fhir/resource-types",
+            "code": "Observation"
+          }
+        ],
+        "code": [
+          {
+            "coding": [
+              {
+                "system": "http://loinc.org",
+                "code": "14334-7",
+                "display": "Lithium [Moles/volume] in Serum or Plasma"
+              }
+            ]
+          },
+          {
+            "coding": [
+              {
+                "system": "http://loinc.org",
+                "code": "98979-8",
+                "display": "Glomerular filtration rate [Volume Rate/Area] in Serum, Plasma or Blood by Creatinine-based formula (CKD-EPI 2021)/1.73 sq M"
+              }
+            ]
+          },
+          {
+            "coding": [
+              {
+                "system": "http://loinc.org",
+                "code": "2160-0",
+                "display": "Creatinine [Mass/volume] in Serum or Plasma"
+              }
+            ]
+          },
+          {
+            "coding": [
+              {
+                "system": "http://loinc.org",
+                "code": "2951-2",
+                "display": "Sodium [Moles/volume] in Serum or Plasma"
+              }
+            ]
+          },
+          {
+            "coding": [
+              {
+                "system": "http://loinc.org",
+                "code": "2000-8",
+                "display": "Calcium [Moles/volume] in Serum or Plasma"
+              }
+            ]
+          },
+          {
+            "coding": [
+              {
+                "system": "http://loinc.org",
+                "code": "3016-3",
+                "display": "Thyrotropin [Units/volume] in Serum or Plasma"
+              }
+            ]
+          },
+          {
+            "coding": [
+              {
+                "system": "http://loinc.org",
+                "code": "29463-7",
+                "display": "Body weight"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "emergency-diagnosis",
+        "type": "permit",
+        "purpose": [
+          {
+            "system": "http://terminology.hl7.org/CodeSystem/v3-ActReason",
+            "code": "ETREAT",
+            "display": "Emergency Treatment"
+          }
+        ],
+        "class": [
+          {
+            "system": "http://hl7.org/fhir/resource-types",
+            "code": "Condition"
+          }
+        ]
+      },
+      {
+        "id": "trusted-alerts",
+        "type": "permit",
+        "actor": [
+          {
+            "role": {
+              "coding": [
+                {
+                  "system": "http://terminology.hl7.org/CodeSystem/v3-ParticipationType",
+                  "code": "IRCP",
+                  "display": "information recipient"
+                }
+              ]
+            },
+            "reference": {
+              "reference": "RelatedPerson/ben"
+            }
+          }
+        ],
+        "purpose": [
+          {
+            "system": "http://terminology.hl7.org/CodeSystem/v3-ActReason",
+            "code": "TREAT",
+            "display": "treatment"
+          }
+        ],
+        "class": [
+          {
+            "system": "http://hl7.org/fhir/resource-types",
+            "code": "RiskAssessment"
+          }
+        ]
+      }
+    ]
+  }
+}

@@ -1,0 +1,63 @@
+{
+  "resourceType": "MedicationRequest",
+  "id": "anna-dose-600",
+  "status": "active",
+  "intent": "order",
+  "medicationCodeableConcept": {
+    "coding": [
+      {
+        "system": "http://snomed.info/sct",
+        "code": "765613007",
+        "display": "Lithium carbonate 400 mg prolonged-release oral tablet"
+      },
+      {
+        "system": "http://www.whocc.no/atc",
+        "code": "N05AN01",
+        "display": "lithium"
+      },
+      {
+        "system": "http://fhir.de/CodeSystem/bfarm/atc",
+        "code": "N05AN01",
+        "display": "Lithium"
+      }
+    ],
+    "text": "Lithium carbonate 400 mg prolonged-release tablet"
+  },
+  "subject": {
+    "reference": "Patient/anna"
+  },
+  "authoredOn": "2026-12-11T15:00:00+01:00",
+  "requester": {
+    "reference": "Practitioner/dr-weber"
+  },
+  "reasonReference": [
+    {
+      "reference": "Observation/anna-lithium-8"
+    }
+  ],
+  "dosageInstruction": [
+    {
+      "text": "1.5 x 400 mg (600 mg) once daily at 20:00; re-check level in 7 days",
+      "timing": {
+        "repeat": {
+          "frequency": 1,
+          "period": 1,
+          "periodUnit": "d",
+          "timeOfDay": [
+            "20:00:00"
+          ]
+        }
+      },
+      "doseAndRate": [
+        {
+          "doseQuantity": {
+            "value": 600,
+            "unit": "mg",
+            "system": "http://unitsofmeasure.org",
+            "code": "mg"
+          }
+        }
+      ]
+    }
+  ]
+}

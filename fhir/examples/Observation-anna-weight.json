@@ -1,0 +1,40 @@
+{
+  "resourceType": "Observation",
+  "id": "anna-weight-1",
+  "status": "final",
+  "category": [
+    {
+      "coding": [
+        {
+          "system": "http://terminology.hl7.org/CodeSystem/observation-category",
+          "code": "vital-signs",
+          "display": "Vital Signs"
+        }
+      ]
+    }
+  ],
+  "code": {
+    "coding": [
+      {
+        "system": "http://loinc.org",
+        "code": "29463-7",
+        "display": "Body weight"
+      }
+    ]
+  },
+  "subject": {
+    "reference": "Patient/anna"
+  },
+  "effectiveDateTime": "2026-11-20T08:00:00+01:00",
+  "performer": [
+    {
+      "reference": "Patient/anna"
+    }
+  ],
+  "valueQuantity": {
+    "value": 68,
+    "unit": "kg",
+    "system": "http://unitsofmeasure.org",
+    "code": "kg"
+  }
+}

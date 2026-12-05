@@ -1,0 +1,18 @@
+{
+  "resourceType": "Device",
+  "id": "lithium-companion-app",
+  "deviceName": [
+    {
+      "name": "Lithium Companion",
+      "type": "user-friendly-name"
+    }
+  ],
+  "type": {
+    "text": "Software application (patient app and clinician dashboard)"
+  },
+  "version": [
+    {
+      "value": "2.0.0"
+    }
+  ]
+}

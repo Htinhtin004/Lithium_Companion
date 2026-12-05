@@ -1,0 +1,1200 @@
+{
+  "resourceType": "Bundle",
+  "id": "6b4c449f-78f0-5786-8ec9-5e35656b046f",
+  "meta": {
+    "profile": [
+      "http://hl7.org/fhir/uv/ips/StructureDefinition/Bundle-uv-ips"
+    ]
+  },
+  "identifier": {
+    "system": "urn:ietf:rfc:3986",
+    "value": "urn:uuid:6b4c449f-78f0-5786-8ec9-5e35656b046f"
+  },
+  "type": "document",
+  "timestamp": "2026-12-07T09:00:00+01:00",
+  "entry": [
+    {
+      "fullUrl": "https://lithium-companion.example/fhir/Composition/7fdd49b6-4512-5d94-8e20-dea654483af3",
+      "resource": {
+        "resourceType": "Composition",
+        "id": "7fdd49b6-4512-5d94-8e20-dea654483af3",
+        "meta": {
+          "profile": [
+            "http://hl7.org/fhir/uv/ips/StructureDefinition/Composition-uv-ips"
+          ]
+        },
+        "text": {
+          "status": "generated",
+          "div": "<div xmlns=\"http://www.w3.org/1999/xhtml\"><p>International Patient Summary (Lithium Passport) for Peter Schmidt</p></div>"
+        },
+        "status": "final",
+        "type": {
+          "coding": [
+            {
+              "system": "http://loinc.org",
+              "code": "60591-5",
+              "display": "Patient summary Document"
+            }
+          ]
+        },
+        "subject": {
+          "reference": "Patient/peter"
+        },
+        "date": "2026-12-07T09:00:00+01:00",
+        "author": [
+          {
+            "reference": "Device/lithium-companion-app"
+          }
+        ],
+        "title": "International Patient Summary - Lithium Passport",
+        "confidentiality": "R",
+        "section": [
+          {
+            "title": "Problems",
+            "code": {
+              "coding": [
+                {
+                  "system": "http://loinc.org",
+                  "code": "11450-4",
+                  "display": "Problem list - Reported"
+                }
+              ]
+            },
+            "text": {
+              "status": "generated",
+              "div": "<div xmlns=\"http://www.w3.org/1999/xhtml\"><table><thead><tr><th>Problem</th><th>Status</th></tr></thead><tbody><tr><td>Bipolar I disorder, currently in remission</td><td>Remission</td></tr></tbody></table></div>"
+            },
+            "entry": [
+              {
+                "reference": "Condition/peter-bipolar"
+              }
+            ]
+          },
+          {
+            "title": "Allergies and Intolerances",
+            "code": {
+              "coding": [
+                {
+                  "system": "http://loinc.org",
+                  "code": "48765-2",
+                  "display": "Allergies and adverse reactions Document"
+                }
+              ]
+            },
+            "text": {
+              "status": "generated",
+              "div": "<div xmlns=\"http://www.w3.org/1999/xhtml\"><table><thead><tr><th>Allergy or intolerance</th></tr></thead><tbody><tr><td>No known allergy</td></tr></tbody></table></div>"
+            },
+            "entry": [
+              {
+                "reference": "AllergyIntolerance/peter-nka"
+              }
+            ]
+          },
+          {
+            "title": "Medication Summary",
+            "code": {
+              "coding": [
+                {
+                  "system": "http://loinc.org",
+                  "code": "10160-0",
+                  "display": "History of Medication use Narrative"
+                }
+              ]
+            },
+            "text": {
+              "status": "generated",
+              "div": "<div xmlns=\"http://www.w3.org/1999/xhtml\"><table><thead><tr><th>Medication</th><th>Dosage</th></tr></thead><tbody><tr><td>Lithium carbonate 400 mg prolonged-release tablet</td><td>1 x 400 mg (400 mg) once daily at 20:00</td></tr></tbody></table></div>"
+            },
+            "entry": [
+              {
+                "reference": "MedicationStatement/peter-lithium"
+              }
+            ]
+          },
+          {
+            "title": "Alerts",
+            "code": {
+              "coding": [
+                {
+                  "system": "http://loinc.org",
+                  "code": "104605-1",
+                  "display": "Alert"
+                }
+              ]
+            },
+            "text": {
+              "status": "generated",
+              "div": "<div xmlns=\"http://www.w3.org/1999/xhtml\"><table><thead><tr><th>Alert</th></tr></thead><tbody><tr><td>Takes lithium: avoid NSAIDs, ACE inhibitors, ARBs and thiazides unless a lithium level is arranged. Toxicity risk with fever, vomiting, diarrhoea or heat.</td></tr></tbody></table></div>"
+            },
+            "entry": [
+              {
+                "reference": "Flag/peter-flag"
+              }
+            ]
+          },
+          {
+            "title": "Results",
+            "code": {
+              "coding": [
+                {
+                  "system": "http://loinc.org",
+                  "code": "30954-2",
+                  "display": "Relevant diagnostic tests/laboratory data note"
+                }
+              ]
+            },
+            "text": {
+              "status": "generated",
+              "div": "<div xmlns=\"http://www.w3.org/1999/xhtml\"><table><thead><tr><th>Test</th><th>Result</th><th>Date</th></tr></thead><tbody><tr><td>Lithium [Moles/volume] in Serum or Plasma</td><td>0.74 mmol/L</td><td>2026-10-05</td></tr><tr><td>Glomerular filtration rate [Volume Rate/Area] in Serum, Plasma or Blood by Creatinine-based formula (CKD-EPI 2021)/1.73 sq M</td><td>54 mL/min/{1.73_m2}</td><td>2026-10-05</td></tr><tr><td>Creatinine [Mass/volume] in Serum or Plasma</td><td>1.31 mg/dL</td><td>2026-10-05</td></tr><tr><td>Sodium [Moles/volume] in Serum or Plasma</td><td>139 mmol/L</td><td>2026-10-05</td></tr><tr><td>Calcium [Moles/volume] in Serum or Plasma</td><td>2.41 mmol/L</td><td>2026-10-05</td></tr><tr><td>Thyrotropin [Units/volume] in Serum or Plasma</td><td>2.9 m[IU]/L</td><td>2026-10-05</td></tr></tbody></table></div>"
+            },
+            "entry": [
+              {
+                "reference": "Observation/peter-lithium-5"
+              },
+              {
+                "reference": "Observation/peter-egfr-5"
+              },
+              {
+                "reference": "Observation/peter-creatinine-mass-5"
+              },
+              {
+                "reference": "Observation/peter-sodium-5"
+              },
+              {
+                "reference": "Observation/peter-calcium-5"
+              },
+              {
+                "reference": "Observation/peter-tsh-5"
+              }
+            ]
+          },
+          {
+            "title": "Vital Signs",
+            "code": {
+              "coding": [
+                {
+                  "system": "http://loinc.org",
+                  "code": "8716-3",
+                  "display": "Vital signs note"
+                }
+              ]
+            },
+            "text": {
+              "status": "generated",
+              "div": "<div xmlns=\"http://www.w3.org/1999/xhtml\"><p>No information available.</p></div>"
+            },
+            "emptyReason": {
+              "coding": [
+                {
+                  "system": "http://terminology.hl7.org/CodeSystem/list-empty-reason",
+                  "code": "unavailable",
+                  "display": "Unavailable"
+                }
+              ]
+            }
+          },
+          {
+            "title": "Plan of Care",
+            "code": {
+              "coding": [
+                {
+                  "system": "http://loinc.org",
+                  "code": "18776-5",
+                  "display": "Plan of Care Note"
+                }
+              ]
+            },
+            "text": {
+              "status": "generated",
+              "div": "<div xmlns=\"http://www.w3.org/1999/xhtml\"><table><thead><tr><th>Planned test</th><th>Due</th></tr></thead><tbody><tr><td>Lithium [Moles/volume] in Serum or Plasma --trough</td><td>2027-01-04</td></tr><tr><td>Glomerular filtration rate [Volume Rate/Area] in Serum, Plasma or Blood by Creatinine-based formula (CKD-EPI 2021)/1.73 sq M</td><td>2027-01-04</td></tr><tr><td>Calcium [Moles/volume] in Serum or Plasma</td><td>2027-04-05</td></tr><tr><td>Thyrotropin [Units/volume] in Serum or Plasma</td><td>2027-04-05</td></tr></tbody></table></div>"
+            },
+            "entry": [
+              {
+                "reference": "CarePlan/peter-careplan"
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "fullUrl": "https://lithium-companion.example/fhir/Patient/peter",
+      "resource": {
+        "resourceType": "Patient",
+        "id": "peter",
+        "meta": {
+          "profile": [
+            "http://hl7.org/fhir/uv/ips/StructureDefinition/Patient-uv-ips"
+          ]
+        },
+        "identifier": [
+          {
+            "use": "official",
+            "type": {
+              "coding": [
+                {
+                  "system": "http://fhir.de/CodeSystem/identifier-type-de-basis",
+                  "code": "KVZ10",
+                  "display": "Krankenversichertennummer"
+                }
+              ]
+            },
+            "system": "http://fhir.de/sid/gkv/kvid-10",
+            "value": "B987654320"
+          }
+        ],
+        "active": true,
+        "name": [
+          {
+            "use": "official",
+            "family": "Schmidt",
+            "given": [
+              "Peter"
+            ]
+          }
+        ],
+        "gender": "male",
+        "birthDate": "1955-08-02",
+        "address": [
+          {
+            "use": "home",
+            "city": "Potsdam",
+            "postalCode": "14467",
+            "country": "DE"
+          }
+        ],
+        "communication": [
+          {
+            "language": {
+              "coding": [
+                {
+                  "system": "urn:ietf:bcp:47",
+                  "code": "de"
+                }
+              ]
+            },
+            "preferred": true
+          }
+        ]
+      }
+    },
+    {
+      "fullUrl": "https://lithium-companion.example/fhir/Condition/peter-bipolar",
+      "resource": {
+        "resourceType": "Condition",
+        "id": "peter-bipolar",
+        "meta": {
+          "profile": [
+            "http://hl7.org/fhir/uv/ips/StructureDefinition/Condition-uv-ips"
+          ]
+        },
+        "clinicalStatus": {
+          "coding": [
+            {
+              "system": "http://terminology.hl7.org/CodeSystem/condition-clinical",
+              "code": "remission",
+              "display": "Remission"
+            }
+          ]
+        },
+        "verificationStatus": {
+          "coding": [
+            {
+              "system": "http://terminology.hl7.org/CodeSystem/condition-ver-status",
+              "code": "confirmed",
+              "display": "Confirmed"
+            }
+          ]
+        },
+        "category": [
+          {
+            "coding": [
+              {
+                "system": "http://terminology.hl7.org/CodeSystem/condition-category",
+                "code": "problem-list-item",
+                "display": "Problem List Item"
+              }
+            ]
+          }
+        ],
+        "code": {
+          "coding": [
+            {
+              "system": "http://snomed.info/sct",
+              "code": "371596008",
+              "display": "Bipolar I disorder"
+            },
+            {
+              "system": "http://fhir.de/CodeSystem/bfarm/icd-10-gm",
+              "code": "F31.7",
+              "display": "Bipolare affektive Störung, gegenwärtig remittiert",
+              "version": "2026"
+            }
+          ],
+          "text": "Bipolar I disorder, currently in remission"
+        },
+        "subject": {
+          "reference": "Patient/peter"
+        },
+        "onsetDateTime": "1994",
+        "recordedDate": "1995-02-01"
+      }
+    },
+    {
+      "fullUrl": "https://lithium-companion.example/fhir/AllergyIntolerance/peter-nka",
+      "resource": {
+        "resourceType": "AllergyIntolerance",
+        "id": "peter-nka",
+        "meta": {
+          "profile": [
+            "http://hl7.org/fhir/uv/ips/StructureDefinition/AllergyIntolerance-uv-ips"
+          ]
+        },
+        "clinicalStatus": {
+          "coding": [
+            {
+              "system": "http://terminology.hl7.org/CodeSystem/allergyintolerance-clinical",
+              "code": "active",
+              "display": "Active"
+            }
+          ]
+        },
+        "verificationStatus": {
+          "coding": [
+            {
+              "system": "http://terminology.hl7.org/CodeSystem/allergyintolerance-verification",
+              "code": "confirmed",
+              "display": "Confirmed"
+            }
+          ]
+        },
+        "code": {
+          "coding": [
+            {
+              "system": "http://snomed.info/sct",
+              "code": "716186003",
+              "display": "No known allergy"
+            }
+          ]
+        },
+        "patient": {
+          "reference": "Patient/peter"
+        },
+        "recordedDate": "2009-03-01"
+      }
+    },
+    {
+      "fullUrl": "https://lithium-companion.example/fhir/MedicationStatement/peter-lithium",
+      "resource": {
+        "resourceType": "MedicationStatement",
+        "id": "peter-lithium",
+        "meta": {
+          "profile": [
+            "http://hl7.org/fhir/uv/ips/StructureDefinition/MedicationStatement-uv-ips"
+          ]
+        },
+        "status": "active",
+        "medicationCodeableConcept": {
+          "coding": [
+            {
+              "system": "http://snomed.info/sct",
+              "code": "765613007",
+              "display": "Lithium carbonate 400 mg prolonged-release oral tablet"
+            },
+            {
+              "system": "http://www.whocc.no/atc",
+              "code": "N05AN01",
+              "display": "lithium"
+            },
+            {
+              "system": "http://fhir.de/CodeSystem/bfarm/atc",
+              "code": "N05AN01",
+              "display": "Lithium"
+            }
+          ],
+          "text": "Lithium carbonate 400 mg prolonged-release tablet"
+        },
+        "subject": {
+          "reference": "Patient/peter"
+        },
+        "effectivePeriod": {
+          "start": "2009-03-01"
+        },
+        "dateAsserted": "2009-03-01",
+        "reasonReference": [
+          {
+            "reference": "Condition/peter-bipolar"
+          }
+        ],
+        "dosage": [
+          {
+            "text": "1 x 400 mg (400 mg) once daily at 20:00",
+            "timing": {
+              "repeat": {
+                "frequency": 1,
+                "period": 1,
+                "periodUnit": "d",
+                "timeOfDay": [
+                  "20:00:00"
+                ]
+              }
+            },
+            "route": {
+              "coding": [
+                {
+                  "system": "http://snomed.info/sct",
+                  "code": "26643006",
+                  "display": "Oral route"
+                }
+              ]
+            },
+            "doseAndRate": [
+              {
+                "doseQuantity": {
+                  "value": 400,
+                  "unit": "mg",
+                  "system": "http://unitsofmeasure.org",
+                  "code": "mg"
+                }
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "fullUrl": "https://lithium-companion.example/fhir/Flag/peter-flag",
+      "resource": {
+        "resourceType": "Flag",
+        "id": "peter-flag",
+        "meta": {
+          "profile": [
+            "http://hl7.org/fhir/uv/ips/StructureDefinition/Flag-alert-uv-ips"
+          ]
+        },
+        "status": "active",
+        "category": [
+          {
+            "coding": [
+              {
+                "system": "http://terminology.hl7.org/CodeSystem/flag-category",
+                "code": "drug",
+                "display": "Drug"
+              }
+            ]
+          }
+        ],
+        "code": {
+          "coding": [
+            {
+              "system": "http://snomed.info/sct",
+              "code": "68852009",
+              "display": "Lithium therapy"
+            }
+          ],
+          "text": "Takes lithium: avoid NSAIDs, ACE inhibitors, ARBs and thiazides unless a lithium level is arranged. Toxicity risk with fever, vomiting, diarrhoea or heat."
+        },
+        "subject": {
+          "reference": "Patient/peter"
+        },
+        "period": {
+          "start": "2009-03-01"
+        }
+      }
+    },
+    {
+      "fullUrl": "https://lithium-companion.example/fhir/Observation/peter-lithium-5",
+      "resource": {
+        "resourceType": "Observation",
+        "id": "peter-lithium-5",
+        "status": "final",
+        "category": [
+          {
+            "coding": [
+              {
+                "system": "http://terminology.hl7.org/CodeSystem/observation-category",
+                "code": "laboratory",
+                "display": "Laboratory"
+              }
+            ]
+          }
+        ],
+        "code": {
+          "coding": [
+            {
+              "system": "http://loinc.org",
+              "code": "14334-7",
+              "display": "Lithium [Moles/volume] in Serum or Plasma"
+            }
+          ]
+        },
+        "subject": {
+          "reference": "Patient/peter"
+        },
+        "effectiveDateTime": "2026-10-05T08:10:00+02:00",
+        "issued": "2026-10-05T14:00:00+02:00",
+        "performer": [
+          {
+            "reference": "Organization/labor-potsdam"
+          }
+        ],
+        "valueQuantity": {
+          "value": 0.74,
+          "unit": "mmol/L",
+          "system": "http://unitsofmeasure.org",
+          "code": "mmol/L"
+        },
+        "interpretation": [
+          {
+            "coding": [
+              {
+                "system": "http://terminology.hl7.org/CodeSystem/v3-ObservationInterpretation",
+                "code": "H",
+                "display": "High"
+              }
+            ]
+          }
+        ],
+        "referenceRange": [
+          {
+            "low": {
+              "value": 0.4,
+              "unit": "mmol/L",
+              "system": "http://unitsofmeasure.org",
+              "code": "mmol/L"
+            },
+            "high": {
+              "value": 0.7,
+              "unit": "mmol/L",
+              "system": "http://unitsofmeasure.org",
+              "code": "mmol/L"
+            },
+            "text": "Personal maintenance target (Goal)"
+          }
+        ],
+        "component": [
+          {
+            "code": {
+              "coding": [
+                {
+                  "system": "http://loinc.org",
+                  "code": "29637-6",
+                  "display": "Time last dose of Dose"
+                }
+              ]
+            },
+            "valueDateTime": "2026-10-04T20:00:00+02:00"
+          },
+          {
+            "code": {
+              "coding": [
+                {
+                  "system": "https://lithium-companion.example/fhir/CodeSystem/lithium-companion",
+                  "code": "hours-since-last-dose",
+                  "display": "Hours between last lithium dose and blood sample"
+                }
+              ]
+            },
+            "valueQuantity": {
+              "value": 12.2,
+              "unit": "h",
+              "system": "http://unitsofmeasure.org",
+              "code": "h"
+            }
+          },
+          {
+            "code": {
+              "coding": [
+                {
+                  "system": "https://lithium-companion.example/fhir/CodeSystem/lithium-companion",
+                  "code": "trough-status",
+                  "display": "Trough sample timing status"
+                }
+              ]
+            },
+            "valueCodeableConcept": {
+              "coding": [
+                {
+                  "system": "https://lithium-companion.example/fhir/CodeSystem/lithium-companion",
+                  "code": "valid-trough",
+                  "display": "Valid 12-hour trough (10 to 14 h after last dose)"
+                }
+              ]
+            }
+          }
+        ]
+      }
+    },
+    {
+      "fullUrl": "https://lithium-companion.example/fhir/Observation/peter-egfr-5",
+      "resource": {
+        "resourceType": "Observation",
+        "id": "peter-egfr-5",
+        "status": "final",
+        "category": [
+          {
+            "coding": [
+              {
+                "system": "http://terminology.hl7.org/CodeSystem/observation-category",
+                "code": "laboratory",
+                "display": "Laboratory"
+              }
+            ]
+          }
+        ],
+        "code": {
+          "coding": [
+            {
+              "system": "http://loinc.org",
+              "code": "98979-8",
+              "display": "Glomerular filtration rate [Volume Rate/Area] in Serum, Plasma or Blood by Creatinine-based formula (CKD-EPI 2021)/1.73 sq M"
+            }
+          ]
+        },
+        "subject": {
+          "reference": "Patient/peter"
+        },
+        "effectiveDateTime": "2026-10-05T08:10:00+02:00",
+        "issued": "2026-10-05T14:00:00+02:00",
+        "performer": [
+          {
+            "reference": "Organization/labor-potsdam"
+          }
+        ],
+        "valueQuantity": {
+          "value": 54,
+          "unit": "mL/min/{1.73_m2}",
+          "system": "http://unitsofmeasure.org",
+          "code": "mL/min/{1.73_m2}"
+        },
+        "interpretation": [
+          {
+            "coding": [
+              {
+                "system": "http://terminology.hl7.org/CodeSystem/v3-ObservationInterpretation",
+                "code": "L",
+                "display": "Low"
+              }
+            ]
+          }
+        ],
+        "referenceRange": [
+          {
+            "low": {
+              "value": 60,
+              "unit": "mL/min/{1.73_m2}",
+              "system": "http://unitsofmeasure.org",
+              "code": "mL/min/{1.73_m2}"
+            },
+            "text": ">= 60 (KDIGO G1-G2)"
+          }
+        ]
+      }
+    },
+    {
+      "fullUrl": "https://lithium-companion.example/fhir/Observation/peter-creatinine-mass-5",
+      "resource": {
+        "resourceType": "Observation",
+        "id": "peter-creatinine-mass-5",
+        "status": "final",
+        "category": [
+          {
+            "coding": [
+              {
+                "system": "http://terminology.hl7.org/CodeSystem/observation-category",
+                "code": "laboratory",
+                "display": "Laboratory"
+              }
+            ]
+          }
+        ],
+        "code": {
+          "coding": [
+            {
+              "system": "http://loinc.org",
+              "code": "2160-0",
+              "display": "Creatinine [Mass/volume] in Serum or Plasma"
+            }
+          ]
+        },
+        "subject": {
+          "reference": "Patient/peter"
+        },
+        "effectiveDateTime": "2026-10-05T08:10:00+02:00",
+        "issued": "2026-10-05T14:00:00+02:00",
+        "performer": [
+          {
+            "reference": "Organization/labor-potsdam"
+          }
+        ],
+        "valueQuantity": {
+          "value": 1.31,
+          "unit": "mg/dL",
+          "system": "http://unitsofmeasure.org",
+          "code": "mg/dL"
+        },
+        "interpretation": [
+          {
+            "coding": [
+              {
+                "system": "http://terminology.hl7.org/CodeSystem/v3-ObservationInterpretation",
+                "code": "H",
+                "display": "High"
+              }
+            ]
+          }
+        ],
+        "referenceRange": [
+          {
+            "low": {
+              "value": 0.5,
+              "unit": "mg/dL",
+              "system": "http://unitsofmeasure.org",
+              "code": "mg/dL"
+            },
+            "high": {
+              "value": 1.2,
+              "unit": "mg/dL",
+              "system": "http://unitsofmeasure.org",
+              "code": "mg/dL"
+            }
+          }
+        ]
+      }
+    },
+    {
+      "fullUrl": "https://lithium-companion.example/fhir/Observation/peter-sodium-5",
+      "resource": {
+        "resourceType": "Observation",
+        "id": "peter-sodium-5",
+        "status": "final",
+        "category": [
+          {
+            "coding": [
+              {
+                "system": "http://terminology.hl7.org/CodeSystem/observation-category",
+                "code": "laboratory",
+                "display": "Laboratory"
+              }
+            ]
+          }
+        ],
+        "code": {
+          "coding": [
+            {
+              "system": "http://loinc.org",
+              "code": "2951-2",
+              "display": "Sodium [Moles/volume] in Serum or Plasma"
+            }
+          ]
+        },
+        "subject": {
+          "reference": "Patient/peter"
+        },
+        "effectiveDateTime": "2026-10-05T08:10:00+02:00",
+        "issued": "2026-10-05T14:00:00+02:00",
+        "performer": [
+          {
+            "reference": "Organization/labor-potsdam"
+          }
+        ],
+        "valueQuantity": {
+          "value": 139,
+          "unit": "mmol/L",
+          "system": "http://unitsofmeasure.org",
+          "code": "mmol/L"
+        },
+        "interpretation": [
+          {
+            "coding": [
+              {
+                "system": "http://terminology.hl7.org/CodeSystem/v3-ObservationInterpretation",
+                "code": "N",
+                "display": "Normal"
+              }
+            ]
+          }
+        ],
+        "referenceRange": [
+          {
+            "low": {
+              "value": 135,
+              "unit": "mmol/L",
+              "system": "http://unitsofmeasure.org",
+              "code": "mmol/L"
+            },
+            "high": {
+              "value": 145,
+              "unit": "mmol/L",
+              "system": "http://unitsofmeasure.org",
+              "code": "mmol/L"
+            }
+          }
+        ]
+      }
+    },
+    {
+      "fullUrl": "https://lithium-companion.example/fhir/Observation/peter-calcium-5",
+      "resource": {
+        "resourceType": "Observation",
+        "id": "peter-calcium-5",
+        "status": "final",
+        "category": [
+          {
+            "coding": [
+              {
+                "system": "http://terminology.hl7.org/CodeSystem/observation-category",
+                "code": "laboratory",
+                "display": "Laboratory"
+              }
+            ]
+          }
+        ],
+        "code": {
+          "coding": [
+            {
+              "system": "http://loinc.org",
+              "code": "2000-8",
+              "display": "Calcium [Moles/volume] in Serum or Plasma"
+            }
+          ]
+        },
+        "subject": {
+          "reference": "Patient/peter"
+        },
+        "effectiveDateTime": "2026-10-05T08:10:00+02:00",
+        "issued": "2026-10-05T14:00:00+02:00",
+        "performer": [
+          {
+            "reference": "Organization/labor-potsdam"
+          }
+        ],
+        "valueQuantity": {
+          "value": 2.41,
+          "unit": "mmol/L",
+          "system": "http://unitsofmeasure.org",
+          "code": "mmol/L"
+        },
+        "interpretation": [
+          {
+            "coding": [
+              {
+                "system": "http://terminology.hl7.org/CodeSystem/v3-ObservationInterpretation",
+                "code": "N",
+                "display": "Normal"
+              }
+            ]
+          }
+        ],
+        "referenceRange": [
+          {
+            "low": {
+              "value": 2.2,
+              "unit": "mmol/L",
+              "system": "http://unitsofmeasure.org",
+              "code": "mmol/L"
+            },
+            "high": {
+              "value": 2.6,
+              "unit": "mmol/L",
+              "system": "http://unitsofmeasure.org",
+              "code": "mmol/L"
+            }
+          }
+        ]
+      }
+    },
+    {
+      "fullUrl": "https://lithium-companion.example/fhir/Observation/peter-tsh-5",
+      "resource": {
+        "resourceType": "Observation",
+        "id": "peter-tsh-5",
+        "status": "final",
+        "category": [
+          {
+            "coding": [
+              {
+                "system": "http://terminology.hl7.org/CodeSystem/observation-category",
+                "code": "laboratory",
+                "display": "Laboratory"
+              }
+            ]
+          }
+        ],
+        "code": {
+          "coding": [
+            {
+              "system": "http://loinc.org",
+              "code": "3016-3",
+              "display": "Thyrotropin [Units/volume] in Serum or Plasma"
+            }
+          ]
+        },
+        "subject": {
+          "reference": "Patient/peter"
+        },
+        "effectiveDateTime": "2026-10-05T08:10:00+02:00",
+        "issued": "2026-10-05T14:00:00+02:00",
+        "performer": [
+          {
+            "reference": "Organization/labor-potsdam"
+          }
+        ],
+        "valueQuantity": {
+          "value": 2.9,
+          "unit": "m[IU]/L",
+          "system": "http://unitsofmeasure.org",
+          "code": "m[IU]/L"
+        },
+        "interpretation": [
+          {
+            "coding": [
+              {
+                "system": "http://terminology.hl7.org/CodeSystem/v3-ObservationInterpretation",
+                "code": "N",
+                "display": "Normal"
+              }
+            ]
+          }
+        ],
+        "referenceRange": [
+          {
+            "low": {
+              "value": 0.27,
+              "unit": "m[IU]/L",
+              "system": "http://unitsofmeasure.org",
+              "code": "m[IU]/L"
+            },
+            "high": {
+              "value": 4.2,
+              "unit": "m[IU]/L",
+              "system": "http://unitsofmeasure.org",
+              "code": "m[IU]/L"
+            }
+          }
+        ]
+      }
+    },
+    {
+      "fullUrl": "https://lithium-companion.example/fhir/CarePlan/peter-careplan",
+      "resource": {
+        "resourceType": "CarePlan",
+        "id": "peter-careplan",
+        "status": "active",
+        "intent": "plan",
+        "category": [
+          {
+            "coding": [
+              {
+                "system": "http://snomed.info/sct",
+                "code": "1285702007",
+                "display": "Monitoring of lithium therapy"
+              }
+            ]
+          }
+        ],
+        "title": "Lithium monitoring plan",
+        "subject": {
+          "reference": "Patient/peter"
+        },
+        "author": {
+          "reference": "Practitioner/dr-weber"
+        },
+        "goal": [
+          {
+            "reference": "Goal/peter-goal"
+          }
+        ],
+        "addresses": [
+          {
+            "reference": "Condition/peter-bipolar"
+          }
+        ],
+        "activity": [
+          {
+            "detail": {
+              "kind": "ServiceRequest",
+              "code": {
+                "coding": [
+                  {
+                    "system": "http://loinc.org",
+                    "code": "74806-1",
+                    "display": "Lithium [Moles/volume] in Serum or Plasma --trough"
+                  }
+                ]
+              },
+              "status": "scheduled",
+              "scheduledPeriod": {
+                "start": "2027-01-04"
+              },
+              "description": "Every 3 months"
+            }
+          },
+          {
+            "detail": {
+              "kind": "ServiceRequest",
+              "code": {
+                "coding": [
+                  {
+                    "system": "http://loinc.org",
+                    "code": "98979-8",
+                    "display": "Glomerular filtration rate [Volume Rate/Area] in Serum, Plasma or Blood by Creatinine-based formula (CKD-EPI 2021)/1.73 sq M"
+                  }
+                ]
+              },
+              "status": "scheduled",
+              "scheduledPeriod": {
+                "start": "2027-01-04"
+              },
+              "description": "Every 3 months"
+            }
+          },
+          {
+            "detail": {
+              "kind": "ServiceRequest",
+              "code": {
+                "coding": [
+                  {
+                    "system": "http://loinc.org",
+                    "code": "2000-8",
+                    "display": "Calcium [Moles/volume] in Serum or Plasma"
+                  }
+                ]
+              },
+              "status": "scheduled",
+              "scheduledPeriod": {
+                "start": "2027-04-05"
+              },
+              "description": "Every 6 months"
+            }
+          },
+          {
+            "detail": {
+              "kind": "ServiceRequest",
+              "code": {
+                "coding": [
+                  {
+                    "system": "http://loinc.org",
+                    "code": "3016-3",
+                    "display": "Thyrotropin [Units/volume] in Serum or Plasma"
+                  }
+                ]
+              },
+              "status": "scheduled",
+              "scheduledPeriod": {
+                "start": "2027-04-05"
+              },
+              "description": "Every 6 months"
+            }
+          }
+        ]
+      }
+    },
+    {
+      "fullUrl": "https://lithium-companion.example/fhir/Device/lithium-companion-app",
+      "resource": {
+        "resourceType": "Device",
+        "id": "lithium-companion-app",
+        "deviceName": [
+          {
+            "name": "Lithium Companion",
+            "type": "user-friendly-name"
+          }
+        ],
+        "type": {
+          "text": "Software application (patient app and clinician dashboard)"
+        },
+        "version": [
+          {
+            "value": "2.0.0"
+          }
+        ]
+      }
+    },
+    {
+      "fullUrl": "https://lithium-companion.example/fhir/Practitioner/dr-weber",
+      "resource": {
+        "resourceType": "Practitioner",
+        "id": "dr-weber",
+        "name": [
+          {
+            "use": "official",
+            "family": "Weber",
+            "given": [
+              "Julia"
+            ],
+            "prefix": [
+              "Dr. med."
+            ]
+          }
+        ],
+        "qualification": [
+          {
+            "code": {
+              "text": "Psychiatry and psychotherapy (Facharzt)"
+            }
+          }
+        ]
+      }
+    },
+    {
+      "fullUrl": "https://lithium-companion.example/fhir/Goal/peter-goal",
+      "resource": {
+        "resourceType": "Goal",
+        "id": "peter-goal",
+        "lifecycleStatus": "active",
+        "description": {
+          "text": "Serum lithium 0.4-0.7 mmol/L (12-hour trough)"
+        },
+        "subject": {
+          "reference": "Patient/peter"
+        },
+        "target": [
+          {
+            "measure": {
+              "coding": [
+                {
+                  "system": "http://loinc.org",
+                  "code": "74806-1",
+                  "display": "Lithium [Moles/volume] in Serum or Plasma --trough"
+                }
+              ]
+            },
+            "detailRange": {
+              "low": {
+                "value": 0.4,
+                "unit": "mmol/L",
+                "system": "http://unitsofmeasure.org",
+                "code": "mmol/L"
+              },
+              "high": {
+                "value": 0.7,
+                "unit": "mmol/L",
+                "system": "http://unitsofmeasure.org",
+                "code": "mmol/L"
+              }
+            }
+          }
+        ],
+        "expressedBy": {
+          "reference": "Practitioner/dr-weber"
+        }
+      }
+    },
+    {
+      "fullUrl": "https://lithium-companion.example/fhir/Organization/labor-potsdam",
+      "resource": {
+        "resourceType": "Organization",
+        "id": "labor-potsdam",
+        "active": true,
+        "name": "MVZ Labor Potsdam (fictitious)",
+        "type": [
+          {
+            "text": "Medical laboratory"
+          }
+        ]
+      }
+    }
+  ]
+}

@@ -1,0 +1,49 @@
+{
+  "resourceType": "DetectedIssue",
+  "id": "anna-ddi-ibuprofen",
+  "status": "final",
+  "code": {
+    "coding": [
+      {
+        "system": "http://terminology.hl7.org/CodeSystem/v3-ActCode",
+        "code": "DRG",
+        "display": "Drug Interaction Alert"
+      }
+    ]
+  },
+  "severity": "high",
+  "patient": {
+    "reference": "Patient/anna"
+  },
+  "identifiedDateTime": "2026-12-08T16:40:00+01:00",
+  "author": {
+    "reference": "Device/lithium-companion-app"
+  },
+  "implicated": [
+    {
+      "reference": "MedicationStatement/anna-lithium"
+    },
+    {
+      "reference": "MedicationRequest/anna-ibuprofen"
+    }
+  ],
+  "detail": "Ibuprofen (ATC M01AE01, class M01A NSAIDs) reduces renal lithium clearance and can raise the lithium level by about a quarter or more.",
+  "mitigation": [
+    {
+      "action": {
+        "coding": [
+          {
+            "system": "http://snomed.info/sct",
+            "code": "182836005",
+            "display": "Review of medication"
+          }
+        ],
+        "text": "Paracetamol chosen instead of ibuprofen"
+      },
+      "date": "2026-12-08T16:45:00+01:00",
+      "author": {
+        "display": "Walk-in clinic (fictitious)"
+      }
+    }
+  ]
+}

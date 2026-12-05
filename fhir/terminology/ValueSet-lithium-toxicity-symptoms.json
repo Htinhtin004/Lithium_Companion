@@ -1,0 +1,50 @@
+{
+  "resourceType": "ValueSet",
+  "id": "lithium-toxicity-symptoms",
+  "url": "https://lithium-companion.example/fhir/ValueSet/lithium-toxicity-symptoms",
+  "version": "2.0.0",
+  "name": "LithiumToxicitySymptoms",
+  "title": "Lithium Toxicity Symptoms",
+  "status": "draft",
+  "experimental": true,
+  "date": "2026-12-07",
+  "publisher": "Lithium Companion team, HPI Digital Health Interoperability 2026/27",
+  "description": "SNOMED CT findings that can signal lithium toxicity; asked in the daily check-in.",
+  "compose": {
+    "include": [
+      {
+        "system": "http://snomed.info/sct",
+        "concept": [
+          {
+            "code": "26079004",
+            "display": "Tremor"
+          },
+          {
+            "code": "62315008",
+            "display": "Diarrhea"
+          },
+          {
+            "code": "422400008",
+            "display": "Vomiting"
+          },
+          {
+            "code": "20262006",
+            "display": "Ataxia"
+          },
+          {
+            "code": "8011004",
+            "display": "Dysarthria"
+          },
+          {
+            "code": "271782001",
+            "display": "Drowsy"
+          },
+          {
+            "code": "286933003",
+            "display": "Confusional state"
+          }
+        ]
+      }
+    ]
+  }
+}
