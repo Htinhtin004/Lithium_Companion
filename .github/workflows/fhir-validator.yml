@@ -1,0 +1,41 @@
+name: HL7 FHIR Validator
+
+on:
+  push:
+    branches: [main]
+    paths: ["fhir/**", "lcfhir/**"]
+  schedule:
+    - cron: "0 5 * * 1"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  validate:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "17"
+      - name: Download the official HL7 validator
+        run: curl -sSL -o validator_cli.jar https://github.com/hapifhir/org.hl7.fhir.core/releases/latest/download/validator_cli.jar
+      - name: Validate examples, IPS documents and terminology
+        # FHIR 4.0.1 + HL7 IPS + German base profiles; the project's own CodeSystem/ValueSets are loaded from fhir/terminology.
+        run: |
+          java -jar validator_cli.jar \
+            fhir/examples fhir/examples/story fhir/ips fhir/terminology fhir/CapabilityStatement-lithium-companion-server.json \
+            -version 4.0.1 \
+            -ig hl7.fhir.uv.ips \
+            -ig de.basisprofil.r4 \
+            -ig fhir/terminology \
+            -output validation-outcome.json
+      - name: Upload report
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: hl7-validator-report
+          path: |
+            validation-outcome.json

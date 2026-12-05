@@ -1,0 +1,44 @@
+name: CI
+
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+env:
+  TZ: Europe/Berlin
+
+jobs:
+  python:
+    name: Python – tests, generated FHIR, validation
+    runs-on: ubuntu-latest
+    strategy:
+      matrix:
+        python-version: ["3.10", "3.12"]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: ${{ matrix.python-version }}
+      - name: Unit tests (core model, IPS, consent, server)
+        run: python -m unittest discover -s tests -v
+      - name: Committed FHIR files are up to date with lcfhir/
+        run: python tools/generate_fhir.py --check
+      - name: Validate every FHIR resource (structure, codes, IPS rules)
+        run: python tools/validate_fhir.py
+
+  javascript:
+    name: JavaScript – web app core tests
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+      - name: Core tests (rules, Lithium Twin, consent, IPS, QR decoder)
+        run: node tests/js/run-node.js
+      - name: Syntax check of every script
+        run: for f in app/js/*.js app/js/core/*.js app/js/ui/*.js app/tests/*.js tests/js/*.js; do node --check "$f"; done
