@@ -528,36 +528,120 @@
     var p = hhmm.split(':'), m = (+p[0] * 60 + +p[1] + hours * 60) % 1440;
     return U.pad(Math.floor(m / 60)) + ':' + U.pad(m % 60);
   }
-  function passportText(bundle) {
-    var p = patient();
+  // ------------------------------------------------------------------ Lithium Passport
+  var TROUGH_WORDS = {
+    'valid-trough': ['valid 12-h trough', 'gültiger 12-h-Talspiegel'], 'outside-window': ['outside the 10–14 h window', 'außerhalb des 10–14-h-Fensters'],
+    'timing-unknown': ['dose time unknown', 'Einnahmezeit unbekannt']
+  };
+  function troughWord(status, lang) { var w = TROUGH_WORDS[status] || [status, status]; return lang === 'de' ? w[1] : w[0]; }
+  /** Facts shared by the readable card and the QR text, so both always say the same. */
+  function passportFacts(bundle) {
+    var choices = C.parse(store.get('Consent/' + PID + '-consent'));
     var li = F.latest(store, PID, F.loincCode('lithium'));
-    var dose = F.currentDose(store, PID);
-    var withheld = bundle.entry.every(function (e) { return e.resource.resourceType !== 'Condition'; });
+    var cond = bundle.entry.filter(function (e) { return e.resource.resourceType === 'Condition'; })[0];
+    var allergies = bundle.entry.filter(function (e) { return e.resource.resourceType === 'AllergyIntolerance'; }).map(function (e) { return F.text(e.resource.code); });
+    var rp = store.forPatient(PID, 'RelatedPerson')[0];
+    var phone = rp && rp.telecom ? rp.telecom.filter(function (t) { return t.system === 'phone'; })[0] : null;
+    var icd = cond ? cond.resource.code.coding.filter(function (c) { return /icd-10/.test(c.system); })[0] : null;
+    return {
+      p: patient(), dose: F.currentDose(store, PID), target: F.goalRange(store, PID), li: li,
+      liDays: li ? U.dayDiff(U.parse(li.effectiveDateTime), now()) : null, trough: li ? F.troughOf(li).status : null,
+      diagnosis: cond ? { text: F.text(cond.resource.code), icd: icd ? icd.code : '' } : null,
+      allergies: allergies,
+      contact: choices.emergency && choices.emergencyContact && rp ? { name: F.name(rp), relation: (rp.relationship && F.text(rp.relationship[0]).split(',')[0]) || '', phone: phone ? phone.value : '' } : null,
+      created: U.date(now())
+    };
+  }
+  /** Bilingual (German / English) plain text for the offline QR code: readable by any phone camera, in Germany and abroad. */
+  function passportText(bundle) {
+    var f = passportFacts(bundle);
     var lines = [
-      'LITHIUM PASSPORT (HL7 IPS)',
-      F.name(p) + ' *' + p.birthDate + ' KVNR ' + p.identifier[0].value,
-      'Takes LITHIUM carbonate ' + dose + ' mg/day (ATC N05AN01)',
-      li ? 'Last level ' + F.value(li) + ' mmol/L on ' + F.when(li).slice(0, 10) + ' (' + F.troughOf(li).status + ')' : 'No level on record',
-      'Target ' + F.goalRange(store, PID).low + '-' + F.goalRange(store, PID).high + ' mmol/L; toxic >= 1.5',
-      'AVOID: NSAIDs, ACE inhibitors, ARBs, thiazides unless level checked',
-      'Suspected toxicity: withhold lithium, urgent level + U&E',
-      withheld ? 'Diagnosis withheld by patient' : 'Diagnosis: bipolar I disorder (F31.7)',
-      'No known allergies'
+      // kept short on purpose: every byte makes the QR code denser and harder to scan from a phone screen
+      'LITHIUM-PASS (HL7 IPS)',
+      F.name(f.p) + ' *' + f.p.birthDate + ' KVNR ' + f.p.identifier[0].value,
+      'LITHIUM ' + f.dose + ' mg/Tag/day (ATC N05AN01)',
+      f.li ? 'Spiegel/Level ' + F.value(f.li) + ' mmol/L ' + F.when(f.li).slice(0, 10) + ' (' + f.trough + ')' : 'Kein Spiegel/No level',
+      'Ziel/Target ' + f.target.low + '-' + f.target.high + '; toxisch/toxic >=1.5 mmol/L',
+      'MEIDEN/AVOID: NSAR/NSAID, ACE-Hemmer/ACEi, Sartane/ARB, Thiazide',
+      'Intox: Lithium stop, Spiegel/level + U&E',
+      f.diagnosis ? 'Diagnose/Diagnosis: ' + (f.diagnosis.icd ? 'ICD-10-GM ' + f.diagnosis.icd : f.diagnosis.text) : 'Diagnose zurückgehalten/Diagnosis withheld',
+      'Allergien/Allergies: ' + (f.allergies.length && !/no known/i.test(f.allergies.join()) ? f.allergies.join(', ') : 'keine/none')
     ];
+    if (f.contact) lines.push('Notfall/Emergency: ' + f.contact.name + (f.contact.phone ? ' ' + f.contact.phone : ''));
+    lines.push('Stand/Created ' + f.created);
     return lines.join('\n');
+  }
+  // patient-friendly names for the LOINC codes in the passport (the full LOINC name stays in the IPS JSON)
+  var PASS_NAMES = { '14334-7': ['Lithium level', 'Lithiumspiegel'], '74806-1': ['Lithium level (12-h trough)', 'Lithiumspiegel (12-h-Talspiegel)'],
+    '98979-8': ['Kidney function (eGFR)', 'Nierenfunktion (eGFR)'], '2160-0': ['Creatinine', 'Kreatinin'], '2951-2': ['Sodium', 'Natrium'],
+    '2000-8': ['Calcium', 'Kalzium'], '3016-3': ['Thyroid (TSH)', 'Schilddrüse (TSH)'], '29463-7': ['Body weight', 'Körpergewicht'] };
+  var PRETTY_UNITS = { 'mL/min/{1.73_m2}': 'mL/min/1.73 m²', 'm[IU]/L': 'mIU/L' };
+  function passName(concept) { var n = PASS_NAMES[F.codesOf(concept)[0]]; return n ? (state.lang === 'de' ? n[1] : n[0]) : F.text(concept); }
+  /** Human-readable summary of what one IPS section contains. */
+  function sectionItems(sec, bundle) {
+    if (!sec.entry) {
+      var withheld = F.codesOf(sec.emptyReason).indexOf('withheld') >= 0;
+      return '<div class="small muted">' + (withheld ? L('Hidden – you chose not to share your diagnosis.', 'Verborgen – Sie haben die Diagnose nicht freigegeben.') : esc(F.text(sec.emptyReason))) + '</div>';
+    }
+    var byRef = {};
+    bundle.entry.forEach(function (e) { byRef[e.resource.resourceType + '/' + e.resource.id] = e.resource; });
+    var items = [].concat.apply([], sec.entry.map(function (en) {
+      var r = byRef[en.reference];
+      if (!r) return [];
+      if (r.resourceType === 'MedicationStatement') return [F.text(r.medicationCodeableConcept) + (r.dosage && r.dosage[0].text ? ' – ' + r.dosage[0].text : '')];
+      if (r.resourceType === 'CarePlan') {
+        return (r.activity || []).map(function (a) { return passName(a.detail.code) + ' – ' + L('due ', 'fällig ') + fmtDate(a.detail.scheduledPeriod.start); });
+      }
+      if (r.resourceType === 'Observation') {
+        var u = r.valueQuantity ? (r.valueQuantity.unit || r.valueQuantity.code) : '', unit = u ? ' ' + (PRETTY_UNITS[u] || u) : '';
+        var lithium = F.codesOf(r.code).indexOf(F.loincCode('lithium')) >= 0;
+        return [passName(r.code) + ': ' + F.value(r) + unit + (lithium ? ' (' + troughWord(F.troughOf(r).status, state.lang) + ')' : '') + ' · ' + fmtDate(F.when(r))];
+      }
+      return [F.text(r.code)];
+    }));
+    return '<ul class="items">' + items.map(function (t) { return '<li>' + esc(t) + '</li>'; }).join('') + '</ul>';
   }
   function phonePassport() {
     var choices = C.parse(store.get('Consent/' + PID + '-consent'));
     var bundle = IPS.build(store, PID, { withholdDiagnosis: !choices.emergencyDiagnosis });
     state.lastIps = bundle;
+    var f = passportFacts(bundle);
     var text = passportText(bundle), svg;
     try { svg = LC.qr.toSvg(LC.qr.encode(text, 'M'), { label: L('Lithium Passport QR code', 'QR-Code Lithium-Pass') }); } catch (e) { svg = '<p>' + esc(e.message) + '</p>'; }
     var comp = bundle.entry[0].resource;
-    return '<h2>' + L('My Lithium Passport', 'Mein Lithium-Pass') + '</h2><div class="card passport"><div class="qr">' + svg + '</div><p class="small muted">' +
-      L('Works offline: any phone camera reads the emergency summary. The full IPS document is shared via FHIR.', 'Funktioniert offline: jede Handykamera liest die Notfallzusammenfassung. Die vollständige IPS wird per FHIR geteilt.') + '</p>' +
-      '<label class="switch"><input type="checkbox" data-action="consent" data-k="emergencyDiagnosis"' + (choices.emergencyDiagnosis ? ' checked' : '') + '> ' + L('Show my diagnosis in the passport', 'Diagnose im Pass zeigen') + '</label></div>' +
+    // freshness: an old or untimed level makes the passport misleading in an emergency
+    var warn = [];
+    if (!f.li) warn.push(L('No lithium level on record yet. Book a blood test.', 'Noch kein Lithiumspiegel gespeichert. Bitte Blutabnahme vereinbaren.'));
+    else {
+      if (f.liDays > 91) warn.push(L('Your last level is ' + f.liDays + ' days old (more than 3 months). Emergency teams would see an outdated value – book a blood test.', 'Ihr letzter Spiegel ist ' + f.liDays + ' Tage alt (über 3 Monate). Notfallteams sähen einen veralteten Wert – bitte Blutabnahme vereinbaren.'));
+      if (f.trough !== 'valid-trough') warn.push(L('Your last level was not a valid 12-hour trough (' + troughWord(f.trough, 'en') + '), so it is hard to interpret.', 'Ihr letzter Spiegel war kein gültiger 12-h-Talspiegel (' + troughWord(f.trough, 'de') + ') und ist schwer zu deuten.'));
+    }
+    function hidden(t) { return { html: '<i>' + esc(t) + '</i>' }; }
+    var card = [
+      [L('Name', 'Name'), F.name(f.p) + ', *' + fmtDate(f.p.birthDate)],
+      [L('Takes', 'Nimmt'), 'Lithium carbonate ' + f.dose + ' mg ' + L('per day', 'pro Tag')],
+      [L('Last level', 'Letzter Spiegel'), f.li ? F.value(f.li) + ' mmol/L · ' + fmtDate(f.li.effectiveDateTime) + ' · ' + troughWord(f.trough, state.lang) : '—'],
+      [L('Target', 'Zielbereich'), f.target.low + '–' + f.target.high + ' mmol/L · ' + L('toxic from 1.5', 'toxisch ab 1,5')],
+      [L('Avoid', 'Meiden'), L('NSAIDs (e.g. ibuprofen), ACE inhibitors, sartans, thiazides – unless the level is checked', 'NSAR (z. B. Ibuprofen), ACE-Hemmer, Sartane, Thiazide – nur mit Spiegelkontrolle')],
+      [L('If toxicity is suspected', 'Bei Verdacht auf Vergiftung'), L('withhold lithium, urgent level + electrolytes', 'Lithium pausieren, Notfall-Spiegel + Elektrolyte')],
+      [L('Diagnosis', 'Diagnose'), f.diagnosis ? f.diagnosis.text + (f.diagnosis.icd ? ' (ICD-10-GM ' + f.diagnosis.icd + ')' : '') : hidden(L('hidden by you', 'von Ihnen verborgen'))],
+      [L('Allergies', 'Allergien'), f.allergies.length ? f.allergies.join(', ') : L('none known', 'keine bekannt')],
+      [L('Emergency contact', 'Notfallkontakt'), f.contact ? f.contact.name + (f.contact.relation ? ' (' + f.contact.relation + ')' : '') + (f.contact.phone ? ' · ' + f.contact.phone : '') : hidden(L('not shared', 'nicht freigegeben'))]
+    ];
+    return '<h2>' + L('My Lithium Passport', 'Mein Lithium-Pass') + '</h2>' +
+      (warn.length ? '<div class="card passwarn" role="alert">' + warn.map(function (w) { return '<p>⚠ ' + esc(w) + '</p>'; }).join('') + '</div>' : '') +
+      '<div class="card passport"><div class="qr">' + svg + '</div><p class="small muted">' +
+      L('Works offline: any phone camera reads the emergency summary (German + English). The full IPS document is shared via FHIR.', 'Funktioniert offline: jede Handykamera liest die Notfallzusammenfassung (Deutsch + Englisch). Die vollständige IPS wird per FHIR geteilt.') + '</p>' +
+      '<h3>' + L('What a paramedic sees when scanning', 'Das sieht der Rettungsdienst beim Scannen') + '</h3><table class="passcard"><tbody>' + card.map(function (r) {
+        return '<tr><th>' + esc(r[0]) + '</th><td>' + (typeof r[1] === 'object' ? r[1].html : esc(r[1])) + '</td></tr>';
+      }).join('') + '</tbody></table><p class="small muted">' + L('Created ', 'Stand ') + fmtDate(f.created) + ' · ' + L('the QR code holds a short German + English version of this card.', 'der QR-Code enthält eine Kurzfassung dieser Karte auf Deutsch und Englisch.') + '</p>' +
+      '<label class="switch"><input type="checkbox" data-action="consent" data-k="emergencyDiagnosis"' + (choices.emergencyDiagnosis ? ' checked' : '') + '> ' + L('Show my diagnosis in the passport', 'Diagnose im Pass zeigen') + '</label>' +
+      '<label class="switch"><input type="checkbox" data-action="consent" data-k="emergencyContact"' + (choices.emergencyContact ? ' checked' : '') + '> ' + L('Show Ben as my emergency contact', 'Ben als Notfallkontakt zeigen') + '</label>' +
+      '<button class="btn small" data-action="passport-text">' + (state.showQrText ? L('Hide QR text', 'QR-Text ausblenden') : L('Show exact QR text', 'Genauen QR-Text zeigen')) + '</button>' +
+      (state.showQrText ? '<pre class="qrtext">' + esc(text) + '</pre>' : '') + '</div>' +
       '<div class="card"><h3>IPS ' + L('sections', 'Abschnitte') + '</h3><ul class="sections">' + comp.section.map(function (s) {
-        return '<li><b>' + esc(s.title) + '</b>' + lensChip(s.code.coding[0]) + '<span class="small muted"> ' + (s.entry ? s.entry.length + ' ' + L('entries', 'Einträge') : esc(F.text(s.emptyReason))) + '</span></li>';
+        var n = s.entry ? s.entry.length : 0;
+        return '<li><div class="shead"><b>' + esc(s.title) + '</b><span class="small muted">' + (s.entry ? n + ' ' + (n === 1 ? L('entry', 'Eintrag') : L('entries', 'Einträge')) : '') + lensChip(s.code.coding[0]) + '</span></div>' + sectionItems(s, bundle) + '</li>';
       }).join('') + '</ul><div class="row"><button class="btn small" data-action="inspect-ips">' + L('View IPS JSON', 'IPS-JSON ansehen') + '</button><button class="btn small" data-action="download-ips">' + L('Download IPS', 'IPS herunterladen') + '</button></div></div>';
   }
   function phonePrivacy() {
@@ -570,6 +654,7 @@
       ['pharmacyDiagnosis', L('My pharmacy also sees my diagnosis', 'Apotheke sieht auch meine Diagnose')],
       ['emergency', L('Emergency teams may open my passport (also abroad)', 'Notfallteams dürfen meinen Pass öffnen (auch im Ausland)')],
       ['emergencyDiagnosis', L('…including my diagnosis', '…einschließlich Diagnose')],
+      ['emergencyContact', L('…and Ben as my emergency contact', '…und Ben als Notfallkontakt')],
       ['trustedAlerts', L('Tell Ben (trusted person) about red alerts', 'Ben (Vertrauensperson) bei roter Warnung informieren')]
     ];
     var audits = store.all('AuditEvent').filter(function (a) { return (a.entity || []).some(function (e) { return e.what && e.what.reference === 'Patient/' + PID; }); }).sort(F.byTime).reverse().slice(0, 8);
@@ -852,6 +937,7 @@
       case 'inspect': state.inspect = d.key; if (state.tab !== 'patient' && state.tab !== 'lab') { state.tab = 'lab'; state.labTab = 'resources'; state.resourceType = d.key.split('/')[0]; } break;
       case 'inspect-close': state.inspect = null; break;
       case 'inspect-ips': state.tab = 'lab'; state.labTab = 'ips'; break;
+      case 'passport-text': state.showQrText = !state.showQrText; break;
       case 'download-ips': download('IPS-' + PID + '.json', state.lastIps || IPS.build(store, PID)); break;
       case 'export': download('lithium-companion-' + U.date(now()) + '.json', store.toTransaction()); break;
       case 'clinic-pick': state.clinicPid = d.pid; state.twin = { scenario: {}, dose: null }; break;

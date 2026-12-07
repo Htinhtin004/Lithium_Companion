@@ -1124,6 +1124,13 @@
       "Ben"
      ]
     }
+   ],
+   "telecom": [
+    {
+     "system": "phone",
+     "value": "+49 331 0000000",
+     "use": "mobile"
+    }
    ]
   },
   {
@@ -1612,6 +1619,23 @@
        {
         "system": "http://hl7.org/fhir/resource-types",
         "code": "Condition"
+       }
+      ]
+     },
+     {
+      "id": "emergency-contact",
+      "type": "permit",
+      "purpose": [
+       {
+        "system": "http://terminology.hl7.org/CodeSystem/v3-ActReason",
+        "code": "ETREAT",
+        "display": "Emergency Treatment"
+       }
+      ],
+      "class": [
+       {
+        "system": "http://hl7.org/fhir/resource-types",
+        "code": "RelatedPerson"
        }
       ]
      },

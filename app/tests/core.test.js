@@ -292,11 +292,12 @@
     });
   });
   test('QR: the Lithium Passport payload fits and decodes', function () {
-    var text = 'LITHIUM PASSPORT (HL7 IPS)\nAnna Muster *1992-03-14 KVNR A123456780\nTakes LITHIUM carbonate 800 mg/day (ATC N05AN01)\n' +
-      'Last level 0.72 mmol/L on 2026-11-20 (valid-trough)\nTarget 0.6-0.8 mmol/L; toxic >= 1.5\nAVOID: NSAIDs, ACE inhibitors, ARBs, thiazides unless level checked\n' +
-      'Suspected toxicity: withhold lithium, urgent level + U&E\nDiagnosis: bipolar I disorder (F31.7)\nNo known allergies';
+    var text = 'LITHIUM-PASS (HL7 IPS)\nAnna Muster *1992-03-14 KVNR A123456780\nLITHIUM 800 mg/Tag/day (ATC N05AN01)\n' +
+      'Spiegel/Level 0.72 mmol/L 2026-11-20 (valid-trough)\nZiel/Target 0.6-0.8; toxisch/toxic >=1.5 mmol/L\n' +
+      'MEIDEN/AVOID: NSAR/NSAID, ACE-Hemmer/ACEi, Sartane/ARB, Thiazide\nIntox: Lithium stop, Spiegel/level + U&E\n' +
+      'Diagnose/Diagnosis: ICD-10-GM F31.7\nAllergien/Allergies: keine/none\nNotfall/Emergency: Ben Muster +49 331 0000000\nStand/Created 2026-12-07';
     var d = decode(QR.encode(text, 'M'));
-    ok(d.version <= 20, 'version ' + d.version);
+    ok(d.version <= 16, 'version ' + d.version);
     eq(JSON.stringify(d.bytes), JSON.stringify(utf8(text)));
   });
 

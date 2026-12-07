@@ -25,7 +25,7 @@ last dose cannot even be interpreted.
 | **Risk-day engine** – heat, symptoms, new drugs, kidney/thyroid trends → one explainable traffic light | patient, trusted person | Observation, RiskAssessment |
 | **Lithium Twin** – pharmacokinetic what-if calibrated on the patient's own trough ("ibuprofen?", "600 mg?") | psychiatrist, GP | RiskAssessment, MedicationRequest |
 | **Interaction check at the point of prescribing / OTC sale** | GP, pharmacist | DetectedIssue with mitigation |
-| **Lithium Passport** – IPS document + offline QR, diagnosis can be withheld | emergency teams, abroad | Bundle (document), Composition, IPS profiles |
+| **Lithium Passport** – IPS document + bilingual offline QR, readable "what a paramedic sees" card, stale-level warning; diagnosis and emergency contact can be withheld | emergency teams, abroad | Bundle (document), Composition, IPS profiles |
 | **Consent role lens** – what each role may see, as SMART scopes; "who looked at my data" | patient, all roles | Consent, AuditEvent, Provenance |
 | **Clinic quality** – live monitoring standards vs audit baseline | clinic | MeasureReport, CarePlan |
 | **Interop Lab** – every resource with codes, IPS checks, live tx.fhir.org check, sync with a FHIR server | developers, examiners | all |

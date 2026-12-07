@@ -144,7 +144,7 @@ ul.due li:last-child { border-bottom: 0; }
 .dot.green { background: var(--green); } .dot.amber { background: #e2a32f; } .dot.red { background: var(--red); } .dot.info { background: var(--info); }
 .coach ol { padding-left: 1.2rem; margin: .3rem 0 .6rem; }
 .passport { text-align: center; }
-.qr { width: 230px; margin: 0 auto; }
+.qr { width: 250px; margin: 0 auto; }
 .qr svg { width: 100%; height: auto; display: block; border-radius: 8px; border: 1px solid var(--line); }
 .passport .switch { text-align: left; }
 ul.sections, ul.audit, ul.scopes, ul.checks, ul.rlist { list-style: none; padding: 0; margin: 0; }
@@ -241,3 +241,15 @@ input[type="number"] { width: 90px; }
   .phone { max-width: 420px; margin: 0 auto; }
 }
 @media (prefers-reduced-motion: reduce) { * { scroll-behavior: auto !important; transition: none !important; } }
+.passwarn { background: #fff6e0; border-left: 4px solid #e2a32f; }
+.passwarn p { margin: .2rem 0; font-size: .9rem; }
+.passport h3 { text-align: left; margin: .9rem 0 .3rem; font-size: 1rem; }
+table.passcard { width: 100%; border-collapse: collapse; text-align: left; font-size: .85rem; }
+table.passcard th { width: 38%; font-weight: 600; color: var(--ink-2); padding: .3rem .4rem .3rem 0; vertical-align: top; }
+table.passcard td { padding: .3rem 0; vertical-align: top; }
+table.passcard tr + tr th, table.passcard tr + tr td { border-top: 1px solid var(--line); }
+.passport .btn { margin-top: .4rem; }
+pre.qrtext { text-align: left; white-space: pre-wrap; font-size: .72rem; background: #f3f7f6; padding: .5rem; border-radius: 6px; margin: .5rem 0 0; }
+ul.sections li .shead { display: flex; justify-content: space-between; gap: .4rem; width: 100%; align-items: baseline; }
+ul.sections li { flex-direction: column; align-items: stretch; }
+ul.items { margin: .2rem 0 0; padding-left: 1.1rem; font-size: .85rem; }

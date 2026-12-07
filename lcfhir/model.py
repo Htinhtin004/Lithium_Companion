@@ -140,8 +140,8 @@ def device_app():
     }
 
 
-def related_person(rid, patient_id, family, given, relation_text):
-    return {
+def related_person(rid, patient_id, family, given, relation_text, phone=None):
+    rp = {
         "resourceType": "RelatedPerson",
         "id": rid,
         "active": True,
@@ -149,6 +149,9 @@ def related_person(rid, patient_id, family, given, relation_text):
         "relationship": [{"text": relation_text}],
         "name": [{"family": family, "given": [given]}],
     }
+    if phone:
+        rp["telecom"] = [{"system": "phone", "value": phone, "use": "mobile"}]
+    return rp
 
 
 def condition_bipolar(pid, onset, recorded):
@@ -386,7 +389,8 @@ def provenance(pid, n, targets, recorded, who):
 
 
 CONSENT_DEFAULTS = {"gpLabs": True, "gpMood": False, "pharmacy": True, "pharmacyDiagnosis": False,
-                    "emergency": True, "emergencyDiagnosis": True, "trustedAlerts": True}
+                    "emergency": True, "emergencyDiagnosis": True, "emergencyContact": True,
+                    "trustedAlerts": True}
 CONSENT_LAB_KEYS = ("lithium", "egfr", "creatinine_mass", "sodium", "calcium", "tsh")
 
 
@@ -443,6 +447,8 @@ def consent(pid, choices=None, when=None, trusted="ben"):
         rules.append(permit("emergency-labs", None, etreat, ["Observation"], labs + [cc(loinc("weight"))]))
         if c["emergencyDiagnosis"]:
             rules.append(permit("emergency-diagnosis", None, etreat, ["Condition"]))
+        if c["emergencyContact"] and trusted:
+            rules.append(permit("emergency-contact", None, etreat, ["RelatedPerson"]))
     if c["trustedAlerts"] and trusted:
         rules.append(permit("trusted-alerts", ref("RelatedPerson", trusted), treat, ["RiskAssessment"]))
     return {
@@ -501,7 +507,8 @@ def anna():
         goal(pid, *target),
         flag_lithium(pid, "2022-05-01"),
         no_known_allergy(pid, "2022-05-01"),
-        related_person("ben", pid, "Muster", "Ben", "Partner, trusted person named by Anna"),
+        related_person("ben", pid, "Muster", "Ben", "Partner, trusted person named by Anna",
+                       phone="+49 331 0000000"),
         consent_anna(),
     ]
     series = [

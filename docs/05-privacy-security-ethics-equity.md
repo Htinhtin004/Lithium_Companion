@@ -7,7 +7,7 @@
 | Legal basis | Psychiatric data are special-category data (Art. 9). Sharing beyond the treating psychiatrist uses **explicit consent** (Art. 9(2)(a)), stored as a FHIR `Consent` with policy `OPTIN`. |
 | Deny by default | `Consent.provision.type = deny`; each sharing choice is one `permit` provision with an `id`, actor (role `IRCP`), purpose and allowed resource classes/codes. |
 | Granular choices | GP labs, GP mood diary, pharmacy, pharmacy diagnosis, emergency access, emergency diagnosis, trusted-person alerts — each a toggle in the app, each change a new Consent version. |
-| Data minimisation | Pharmacy sees lithium, levels and drugs to avoid — not the diagnosis (unless allowed). The trusted person sees only red-day `RiskAssessment`s. The QR passport contains only what an emergency team needs. |
+| Data minimisation | Pharmacy sees lithium, levels and drugs to avoid — not the diagnosis (unless allowed). The trusted person sees only red-day `RiskAssessment`s. The QR passport contains only what an emergency team needs; diagnosis and emergency contact (Ben) are separate Consent provisions (`emergency-diagnosis`, `emergency-contact`), and the passport shows Anna exactly what a scan reveals. |
 | Diagnosis withholding | IPS variant with `emptyReason = withheld`; a test proves no trace of the diagnosis remains anywhere in the document. |
 | Transparency | Every access writes an `AuditEvent`; Anna sees "who looked at my data". `Provenance` shows where lab values came from. |
 | Data portability (Art. 20) | "Export all my data" downloads a FHIR transaction `Bundle`. |
@@ -39,7 +39,7 @@
 * German and English UI; plain-language actions (no lab jargon in the patient view).
 * Runs entirely in the browser (internet only for the optional weather forecast and live code check), no account needed for the demo, low data use, no third-party trackers or
   fonts.
-* QR passport works with any phone camera and without internet — useful for people without smartphone data plans
+* QR passport works with any phone camera and without internet — useful for people without smartphone data plans; its text is German + English so it also works abroad
   or when travelling.
 * Accessibility: semantic HTML, keyboard navigation, visible focus, ARIA labels on charts and toggles, colour is
   never the only signal (level words "All good / Take care / Act now").

@@ -9,7 +9,7 @@
   'use strict';
   var U = root.LC.util, F = root.LC.fhir;
 
-  var DEFAULTS = { gpLabs: true, gpMood: false, pharmacy: true, pharmacyDiagnosis: false, emergency: true, emergencyDiagnosis: true, trustedAlerts: true };
+  var DEFAULTS = { gpLabs: true, gpMood: false, pharmacy: true, pharmacyDiagnosis: false, emergency: true, emergencyDiagnosis: true, emergencyContact: true, trustedAlerts: true };
   var LAB_KEYS = ['lithium', 'egfr', 'creatinine_mass', 'sodium', 'calcium', 'tsh'];
 
   var ROLES = {
@@ -57,6 +57,7 @@
       rules.push(permit('emergency', null, etreat, ['MedicationStatement', 'Flag', 'AllergyIntolerance', 'CarePlan']));
       rules.push(permit('emergency-labs', null, etreat, ['Observation'], labs.concat([F.cc(F.loinc('weight'))])));
       if (c.emergencyDiagnosis) rules.push(permit('emergency-diagnosis', null, etreat, ['Condition']));
+      if (c.emergencyContact && trusted) rules.push(permit('emergency-contact', null, etreat, ['RelatedPerson']));
     }
     if (c.trustedAlerts && trusted) rules.push(permit('trusted-alerts', F.ref('RelatedPerson', trusted), treat, ['RiskAssessment']));
     return {
@@ -76,7 +77,7 @@
     return {
       gpLabs: ids.indexOf('gp-labs') >= 0, gpMood: ids.indexOf('gp-mood') >= 0, pharmacy: ids.indexOf('pharmacy-records') >= 0,
       pharmacyDiagnosis: ids.indexOf('pharmacy-diagnosis') >= 0, emergency: ids.indexOf('emergency') >= 0,
-      emergencyDiagnosis: ids.indexOf('emergency-diagnosis') >= 0, trustedAlerts: ids.indexOf('trusted-alerts') >= 0
+      emergencyDiagnosis: ids.indexOf('emergency-diagnosis') >= 0, emergencyContact: ids.indexOf('emergency-contact') >= 0, trustedAlerts: ids.indexOf('trusted-alerts') >= 0
     };
   }
 
