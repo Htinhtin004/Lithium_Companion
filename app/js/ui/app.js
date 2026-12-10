@@ -105,7 +105,7 @@
 
   // ------------------------------------------------------------------ weather (Open-Meteo, city coordinates only)
   function fetchWeather() {
-    if (state.weather.status === 'loading' || state.weather.status === 'ok') return;
+    if (state.weather.status !== 'idle') return; // stop after an error, otherwise render() retries forever
     if (typeof fetch === 'undefined') return;
     state.weather = { status: 'loading' };
     var url = 'https://api.open-meteo.com/v1/forecast?latitude=52.40&longitude=13.07&daily=temperature_2m_max&timezone=Europe%2FBerlin&forecast_days=3';
