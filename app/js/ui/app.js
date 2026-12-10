@@ -16,7 +16,7 @@
     heatSim: false, weather: { status: 'idle' }, checkin: { mood: 0, sleep: 7.5, symptoms: {} },
     twin: { scenario: {}, dose: null }, pocDrug: 'M01AE01', pocResult: null, ipsVariant: 'full',
     server: { url: defaultServer(), status: 'idle', message: '', auto: false, lastPull: null },
-    tx: { status: 'idle', rows: [] }, labValue: '0.72', resourceType: 'Observation', showFilter: ''
+    tx: { status: 'idle', rows: [] }, labValue: '0.72', weightValue: '', labExtra: { egfr: '88', calcium: '2.40', tsh: '2.10' }, resourceType: 'Observation', showFilter: ''
   };
   var store = load();
 
@@ -239,13 +239,28 @@
     }
     return res;
   }
+  /** One blood draw, four ServiceRequests (lithium, eGFR, calcium, TSH) tied together by one requisition identifier. */
+  /** Weight is a patient measurement (vital sign), not a lab test: it is logged in the app and moves its own CarePlan date. */
+  function logWeight() {
+    var kg = parseFloat(state.weightValue);
+    if (!isFinite(kg) || kg < 30 || kg > 250) { toast(L('Enter a weight between 30 and 250 kg', 'Gewicht zwischen 30 und 250 kg eingeben')); return; }
+    var at = now();
+    put(F.weightObs(PID, kg, at), 'Patient app', L('weight', 'Gewicht'));
+    var next = advanceCarePlan(PID, '29463-7', at);
+    state.weightValue = '';
+    toast(L('Weight saved as Observation', 'Gewicht als Observation gespeichert') + (next ? ' · ' + L('next weight check ', 'nächste Gewichtskontrolle ') + fmtDate(next) : ''));
+  }
   function createLabOrder() {
     var dose = F.lastDose(store, PID);
-    var sr = F.serviceRequest(PID, 'lithium_trough', 'routine', F.ref('Patient', PID), dose ? [F.ref('MedicationAdministration', dose.id)] : [],
-      'Take blood 10–14 h after the evening dose; the last dose time travels with this order.');
-    put(sr, 'Patient app', L('lab order', 'Laborauftrag'));
-    toast(L('ServiceRequest created – last dose time attached', 'ServiceRequest erstellt – Einnahmezeit angehängt'));
-    state.inspect = 'ServiceRequest/' + sr.id;
+    var req = { system: SEED.base + '/sid/requisition', value: 'REQ-' + U.date(now()).replace(/-/g, '') + '-' + Math.random().toString(36).replace(/[^a-z0-9]/g, '').slice(0, 4).toUpperCase() };
+    var tests = [['lithium_trough', 'Take blood 10–14 h after the evening dose; the last dose time travels with this order.'],
+      ['egfr', 'Same blood draw.'], ['calcium', 'Same blood draw.'], ['tsh', 'Same blood draw.']];
+    tests.forEach(function (t) {
+      var sr = F.serviceRequest(PID, t[0], 'routine', F.ref('Patient', PID), t[0] === 'lithium_trough' && dose ? [F.ref('MedicationAdministration', dose.id)] : [], t[1]);
+      sr.requisition = req;
+      put(sr, 'Patient app', L('lab order', 'Laborauftrag'));
+    });
+    toast(L('4 ServiceRequests created, one requisition ', '4 ServiceRequests erstellt, eine Anforderung ') + req.value);
   }
   function setConsent(key, value) {
     var current = store.get('Consent/' + PID + '-consent');
@@ -256,6 +271,44 @@
   }
 
   // ------------------------------------------------------------------ actions (clinic / lab / point of care)
+  /** After a valid result, move the CarePlan activity for that test to (result date + its interval). */
+  function advanceCarePlan(pid, loincCode, resultTime) {
+    var cp = U.clone(store.get('CarePlan/' + pid + '-careplan'));
+    if (!cp) return null;
+    var next = null;
+    cp.activity.forEach(function (a) {
+      if (F.codesOf(a.detail.code)[0] !== loincCode) return;
+      var m = /every (\d+) months?/i.exec(a.detail.description || '');
+      var months = m ? +m[1] : (/week/i.test(a.detail.description || '') && !/re-check/i.test(a.detail.description || '') ? 0 : 3);
+      var d = new Date(resultTime.getFullYear(), resultTime.getMonth(), resultTime.getDate());
+      if (months) d.setMonth(d.getMonth() + months); else d.setDate(d.getDate() + 7);
+      a.detail.scheduledPeriod.start = U.date(d);
+      a.detail.description = months ? 'Every ' + months + ' months' : 'Every week';
+      next = d;
+    });
+    if (next) put(cp, 'MVZ Labor Potsdam', L('next test date updated', 'nächster Termin aktualisiert'));
+    return next;
+  }
+  /** Results for the other tests of the same requisition: one Observation each, order completed, CarePlan date moved. */
+  function postCompanions(pid, orders, sample) {
+    var n = 0, byCode = { '98979-8': 'egfr', '2000-8': 'calcium', '3016-3': 'tsh' };
+    orders.forEach(function (o) {
+      var key = byCode[F.codesOf(o.code)[0]];
+      if (!key) return;
+      var v = parseFloat(state.labExtra[key]);
+      if (!isFinite(v)) return;
+      var obs = F.labResult(pid, key, v, U.dateTime(sample));
+      obs.basedOn = [F.ref('ServiceRequest', o.id)];
+      if (o.requisition) obs.identifier = [Object.assign({ use: 'secondary' }, o.requisition)];
+      var done = U.clone(o); done.status = 'completed';
+      put(done, 'MVZ Labor Potsdam', L('order completed', 'Auftrag erledigt'));
+      put(obs, 'MVZ Labor Potsdam', L('lab result', 'Laborwert'));
+      put(F.provenance([obs], F.ref('Organization', 'labor-potsdam')), 'MVZ Labor Potsdam', 'Provenance');
+      advanceCarePlan(pid, F.codesOf(o.code)[0], sample);
+      n++;
+    });
+    return n;
+  }
   function postLab(pid, mmol, useNow) {
     var dose = F.lastDose(store, pid);
     var sample = now();
@@ -264,10 +317,16 @@
       if (planned < sample) sample = planned;
     }
     var obs = F.lithiumLab(pid, mmol, U.dateTime(sample), dose ? dose.effectiveDateTime : null, F.goalRange(store, pid));
-    var order = store.forPatient(pid, 'ServiceRequest').filter(function (s) { return s.status === 'active'; }).sort(F.byTime).pop();
+    var activeOrders = store.forPatient(pid, 'ServiceRequest').filter(function (s) { return s.status === 'active'; }).sort(F.byTime);
+    var order = activeOrders.filter(function (s) { return F.codesOf(s.code)[0] === '74806-1'; }).pop() || activeOrders.filter(function (s) { return F.codesOf(s.code)[0] === '74806-1' || F.codesOf(s.code)[0] === '14334-7'; }).pop();
+    if (order && order.requisition) obs.identifier = [Object.assign({ use: 'secondary' }, order.requisition)];
     if (order) { obs.basedOn = [F.ref('ServiceRequest', order.id)]; var done = U.clone(order); done.status = 'completed'; put(done, 'MVZ Labor Potsdam', L('order completed', 'Auftrag erledigt')); }
     put(obs, 'MVZ Labor Potsdam', L('lab result', 'Laborwert'));
     put(F.provenance([obs], F.ref('Organization', 'labor-potsdam')), 'MVZ Labor Potsdam', 'Provenance');
+    var others = postCompanions(pid, activeOrders, sample);
+    var nextDue = F.troughOf(obs).status === 'valid-trough' ? advanceCarePlan(pid, '74806-1', sample) : null;
+    if (others) { toast(L('Lab results received: lithium + ', 'Laborwerte empfangen: Lithium + ') + others + L(' other tests · CarePlan dates updated', ' weitere Tests · Kontrolltermine aktualisiert')); return obs; }
+    if (nextDue) { toast(L('Lab Observation received: ', 'Laborwert empfangen: ') + mmol + ' mmol/L · ' + L('next lithium test due ', 'nächste Lithiumkontrolle ') + fmtDate(nextDue)); return obs; }
     toast(L('Lab Observation received: ', 'Laborwert empfangen: ') + mmol + ' mmol/L (' + F.troughOf(obs).status + ')');
     return obs;
   }
@@ -518,7 +577,8 @@
     return '<h2>' + L('My tests', 'Meine Kontrollen') + '</h2><div class="card"><ul class="due">' + due.slice().reverse().map(function (d) {
       var cls = d.days > 14 ? 'red' : d.days >= 0 ? 'amber' : d.days > -14 ? 'info' : 'green';
       return '<li><span class="dot ' + cls + '"></span><div><b>' + esc(d.short) + '</b>' + lensChip({ system: SEED.systems.loinc, code: d.code }) + '<div class="small muted">' + esc(d.every) + '</div></div><div class="right">' + fmtDate(d.due) + '<div class="small">' + relDays(-d.days) + '</div></div></li>';
-    }).join('') + '</ul></div><div class="card coach"><h3>' + L('Blood-test coach', 'Blutabnahme-Coach') + '</h3><ol><li>' + L('Take your evening dose at ', 'Abenddosis um ') + '<b>' + dt + '</b>' + L(' as usual.', ' wie gewohnt.') + '</li><li>' +
+    }).join('') + '</ul></div><div class="card"><h3>' + L('My weight', 'Mein Gewicht') + lensChip(F.loinc('weight')) + '</h3><p class="small muted">' + L('Weight is not a blood test: you log it yourself. Last: ', 'Gewicht ist kein Bluttest: Sie tragen es selbst ein. Zuletzt: ') + (function () { var w = F.latest(store, PID, F.loincCode('weight')); return w ? '<b>' + F.value(w) + ' kg</b> (' + fmtDate(w.effectiveDateTime) + ')' : '—'; })() + '</p>' +
+      '<div class="row" style="align-items:center;gap:8px"><input type="number" step="0.1" min="30" max="250" placeholder="kg" style="width:90px;padding:8px 10px;border:1px solid #cfd8d5;border-radius:10px;font:inherit;background:#fff;color:#14201e;color-scheme:light" value="' + esc(state.weightValue) + '" data-action="weightvalue" aria-label="weight kg"> kg <button class="btn small" data-action="weight">' + L('Save weight', 'Gewicht speichern') + '</button></div></div><div class="card coach"><h3>' + L('Blood-test coach', 'Blutabnahme-Coach') + '</h3><ol><li>' + L('Take your evening dose at ', 'Abenddosis um ') + '<b>' + dt + '</b>' + L(' as usual.', ' wie gewohnt.') + '</li><li>' +
       L('Next morning, give blood between ', 'Am nächsten Morgen Blutabnahme zwischen ') + '<b>' + addClock(dt, 10) + '–' + addClock(dt, 14) + '</b>' + L(' (ideally ', ' (ideal ') + addClock(dt, 12) + ').</li><li>' +
       L('Take your next dose only after the blood test.', 'Nächste Dosis erst nach der Abnahme.') + '</li></ol><button class="btn" data-action="order">' + L('Create lab order with my dose time', 'Laborauftrag mit Einnahmezeit erstellen') + '</button></div>' +
       '<div class="card"><h3>' + L('My lithium levels', 'Meine Lithiumwerte') + lensChip(F.loinc('lithium')) + '</h3>' + CH.line({
@@ -752,6 +812,9 @@
         return '<tr><td>' + esc(d.label) + lensChip({ system: SEED.systems.loinc, code: d.code }) + '</td><td>' + fmtDate(d.due) + '</td><td class="' + (d.days > 14 ? 'bad' : d.days >= 0 ? 'warnt' : '') + '">' + relDays(-d.days) + '</td></tr>';
       }).join('') : '') + '</tbody></table></div>' +
       '<div class="card"><h3>' + L('Simulate the lab', 'Labor simulieren') + '</h3><div class="row"><input type="number" step="0.01" min="0.1" max="3" value="' + esc(state.labValue) + '" data-action="labvalue" aria-label="lithium mmol/L"> mmol/L ' +
+      '</div><div class="row" style="margin-top:8px;align-items:center;gap:8px"><span class="small muted">' + L('Same blood draw, if ordered:', 'Gleiche Blutabnahme, falls bestellt:') + '</span>' +
+      ['egfr', 'calcium', 'tsh'].map(function (k) { return '<label class="small">' + { egfr: 'eGFR', calcium: 'Ca', tsh: 'TSH' }[k] + ' <input type="number" step="0.01" style="width:70px" value="' + esc(state.labExtra[k]) + '" data-action="labextra" data-k="' + k + '" aria-label="' + k + '"></label>'; }).join(' ') +
+      '</div><div class="row" style="margin-top:8px">' +
       '<button class="btn" data-action="postlab" data-pid="' + pid + '">' + L('Post trough result', 'Talspiegel senden') + '</button><button class="btn small" data-action="postlab" data-pid="' + pid + '" data-now="1">' + L('Post as random-time sample', 'Als Zufallsabnahme senden') + '</button></div></div>';
   }
   function twinCard(pid) {
@@ -937,6 +1000,7 @@
       case 'symptom': state.checkin.symptoms[d.k] = !state.checkin.symptoms[d.k]; break;
       case 'checkin': saveCheckin(); break;
       case 'order': createLabOrder(); break;
+      case 'weight': logWeight(); break;
       case 'inspect': state.inspect = d.key; if (state.tab !== 'patient' && state.tab !== 'lab') { state.tab = 'lab'; state.labTab = 'resources'; state.resourceType = d.key.split('/')[0]; } break;
       case 'inspect-close': state.inspect = null; break;
       case 'inspect-ips': state.tab = 'lab'; state.labTab = 'ips'; break;
@@ -981,6 +1045,8 @@
       case 'twin-dose': state.twin.dose = +el.value; break;
       case 'poc-drug': state.pocDrug = el.value; state.pocResult = null; break;
       case 'labvalue': state.labValue = el.value; return;
+      case 'weightvalue': state.weightValue = el.value; return;
+      case 'labextra': state.labExtra[el.getAttribute('data-k')] = el.value; return;
       case 'server-url': state.server.url = el.value.replace(/\/+$/, ''); state.server.status = 'idle'; state.server.message = ''; break;
       case 'server-auto': setAuto(el.checked); break;
       default: return;
