@@ -325,7 +325,12 @@
     put(F.provenance([obs], F.ref('Organization', 'labor-potsdam')), 'MVZ Labor Potsdam', 'Provenance');
     var others = postCompanions(pid, activeOrders, sample);
     var nextDue = F.troughOf(obs).status === 'valid-trough' ? advanceCarePlan(pid, '74806-1', sample) : null;
-    if (others) { toast(L('Lab results received: lithium + ', 'Laborwerte empfangen: Lithium + ') + others + L(' other tests · CarePlan dates updated', ' weitere Tests · Kontrolltermine aktualisiert')); return obs; }
+    if (others) {
+      var validTrough = F.troughOf(obs).status === 'valid-trough';
+      toast(L('Lab results received: lithium + ', 'Laborwerte empfangen: Lithium + ') + others + L(' other tests · CarePlan dates updated', ' weitere Tests · Kontrolltermine aktualisiert') +
+        (validTrough ? '' : ' · ' + L('lithium was not a valid 10–14 h trough, so its test stays due', 'Lithium war kein gültiger 10–14-h-Talspiegel, die Kontrolle bleibt fällig')));
+      return obs;
+    }
     if (nextDue) { toast(L('Lab Observation received: ', 'Laborwert empfangen: ') + mmol + ' mmol/L · ' + L('next lithium test due ', 'nächste Lithiumkontrolle ') + fmtDate(nextDue)); return obs; }
     toast(L('Lab Observation received: ', 'Laborwert empfangen: ') + mmol + ' mmol/L (' + F.troughOf(obs).status + ')');
     return obs;
