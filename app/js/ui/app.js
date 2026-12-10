@@ -476,7 +476,9 @@
     return '<div class="card clockcard"><div>' + svg + '</div><div><h3>' + L('Trough Clock', 'Talspiegel-Uhr') + lensChip(F.loinc('time_last_dose')) + '</h3>' +
       '<p class="small">' + L('Last dose', 'Letzte Einnahme') + ': <b>' + fmtDateTime(t) + '</b> (' + esc(F.text(dose.medicationCodeableConcept).replace(' prolonged-release tablet', '')) + ', ' + dose.dosage.dose.value + ' mg)</p>' +
       '<p class="' + (inWin ? 'ok' : '') + '">' + msg + '</p><div class="row"><button class="btn primary" data-action="dose" data-min="0">💊 ' + L('I took my lithium', 'Lithium genommen') + '</button>' +
-      '<button class="btn small" data-action="dose" data-min="60">' + L('… 1 h ago', '… vor 1 h') + '</button></div></div></div>';
+      '</div><div class="row" style="margin-top:8px;align-items:center;gap:8px"><label class="small muted" for="doseTime">' + L('Or taken at', 'Oder eingenommen um') + '</label>' +
+      '<input type="time" id="doseTime" value="' + new Date(Date.now() - 3600000).toTimeString().slice(0, 5) + '" style="padding:8px 10px;border:1px solid #cfd8d5;border-radius:10px;font:inherit;background:#fff;color:#14201e;color-scheme:light">' +
+      '<button class="btn small" data-action="dose-at">' + L('Log this time', 'Zeit speichern') + '</button></div></div></div>';
   }
   function weatherCard() {
     var w = state.weather, txt;
@@ -930,6 +932,7 @@
       case 'story-run': runStory(+d.i); break;
       case 'phone': state.phoneTab = d.t; break;
       case 'dose': logDose(+d.min); break;
+      case 'dose-at': (function () { var v = (document.getElementById('doseTime') || {}).value; if (!v) return; var t = v.split(':'), at = new Date(); at.setHours(+t[0], +t[1], 0, 0); if (at > new Date()) at = new Date(at.getTime() - 86400000); logDose(Math.round((Date.now() - at.getTime()) / 60000)); })(); break;
       case 'mood': state.checkin.mood = +d.v; break;
       case 'symptom': state.checkin.symptoms[d.k] = !state.checkin.symptoms[d.k]; break;
       case 'checkin': saveCheckin(); break;
