@@ -78,6 +78,22 @@
     eq(o.interpretation[0].coding[0].code, 'N');
     eq(F.lithiumLab('anna', 1.6, o.effectiveDateTime, null, { low: 0.6, high: 0.8 }).interpretation[0].coding[0].code, 'HH');
   });
+  test('fhir: labResult builds a coded routine lab Observation with unit and range', function () {
+    var o = F.labResult('anna', 'tsh', 5.1, '2026-12-07T08:00:00+01:00');
+    eq(o.code.coding[0].code, '3016-3');
+    eq(o.category[0].coding[0].code, 'laboratory');
+    eq(o.valueQuantity.code, 'm[IU]/L');
+    eq(o.interpretation[0].coding[0].code, 'H');
+    eq(F.labResult('anna', 'egfr', 88, o.effectiveDateTime).interpretation[0].coding[0].code, 'N');
+    eq(F.labResult('anna', 'calcium', 2.1, o.effectiveDateTime).interpretation[0].coding[0].code, 'L');
+  });
+  test('fhir: weightObs is a patient-reported vital sign in kg', function () {
+    var o = F.weightObs('anna', 70.5, new Date());
+    eq(o.code.coding[0].code, '29463-7');
+    eq(o.category[0].coding[0].code, 'vital-signs');
+    eq(o.valueQuantity.code, 'kg');
+    eq(o.performer[0].reference, 'Patient/anna');
+  });
   test('seed: Lena\'s latest level was not taken as a 12-hour trough', function () {
     eq(F.troughOf(F.latest(fresh(), 'lena', F.loincCode('lithium'))).status, 'outside-window');
   });

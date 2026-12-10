@@ -293,6 +293,11 @@
     o.valueInteger = score;
     return o;
   }
+  function weightObs(pid, kg, at) {
+    var o = obsBase(pid + '-weight-' + U.uid('w'), pid, 'vital-signs', cc(loinc('weight')), U.dateTime(at), true);
+    o.valueQuantity = qty(kg, 'kg');
+    return o;
+  }
   function administration(pid, mg, at) {
     return {
       resourceType: 'MedicationAdministration', id: pid + '-dose-' + U.uid('d'), status: 'completed',
@@ -327,6 +332,25 @@
       o.component.push({ code: cc(local('hours-since-last-dose')), valueQuantity: qty(t.hours, 'h') });
     }
     o.component.push({ code: cc(local('trough-status')), valueCodeableConcept: cc(local(t.status)) });
+    return o;
+  }
+  /** Routine lab result (eGFR, calcium, TSH ...) with value, unit and reference range. */
+  var LAB_REF = {
+    egfr: { unit: 'mL/min/{1.73_m2}', low: 60, high: null, text: '>= 60 (KDIGO G1-G2)' },
+    calcium: { unit: 'mmol/L', low: 2.2, high: 2.6 },
+    tsh: { unit: 'm[IU]/L', low: 0.27, high: 4.2 }
+  };
+  function labResult(pid, key, value, sampleTime) {
+    var r = LAB_REF[key];
+    var o = obsBase(pid + '-' + key + '-' + U.uid('l'), pid, 'laboratory', cc(loinc(key)), sampleTime, false);
+    o.issued = sampleTime;
+    o.performer = [ref('Organization', 'labor-potsdam')];
+    o.valueQuantity = qty(value, r.unit);
+    o.interpretation = interpretation(value, r.low, r.high);
+    var rr = { text: r.text || undefined };
+    if (r.low !== null) rr.low = qty(r.low, r.unit);
+    if (r.high !== null) rr.high = qty(r.high, r.unit);
+    o.referenceRange = [rr];
     return o;
   }
   function provenance(targets, who, recorded) {
@@ -432,8 +456,8 @@
     currentDose: currentDose, doseTime: doseTime, activeDrugs: activeDrugs, atcOf: atcOf, interactingClass: interactingClass,
     name: name, text: text,
     symptomObs: symptomObs, moodObs: moodObs, sleepObs: sleepObs, temperatureObs: temperatureObs, phq9Obs: phq9Obs,
-    administration: administration, troughStatus: troughStatus, interpretation: interpretation, lithiumLab: lithiumLab,
-    provenance: provenance, medicationRequest: medicationRequest, lithiumDoseChange: lithiumDoseChange,
+    administration: administration, weightObs: weightObs, troughStatus: troughStatus, interpretation: interpretation, lithiumLab: lithiumLab,
+    provenance: provenance, labResult: labResult, LAB_REF: LAB_REF, medicationRequest: medicationRequest, lithiumDoseChange: lithiumDoseChange,
     detectedIssue: detectedIssue, riskAssessment: riskAssessment, twinAssessment: twinAssessment,
     serviceRequest: serviceRequest, auditEvent: auditEvent
   };
