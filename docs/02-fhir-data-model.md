@@ -33,7 +33,7 @@ SNOMED CT code); the validator workflow fails if they are ever accepted.
 | Each dose taken | `MedicationAdministration` | same codes; `effectiveDateTime` = dose time |
 | Lithium level **with trough timing** | `Observation` (laboratory) | LOINC `14334-7`, UCUM `mmol/L`; component LOINC `29637-6` (time of last dose), local `hours-since-last-dose` (h), local `trough-status` |
 | Kidney, electrolytes, thyroid, calcium | `Observation` (laboratory) | LOINC `2160-0`/`14682-9`, `98979-8` (CKD-EPI 2021), `2951-2`, `2823-3`, `3016-3`, `3024-7`, `2000-8` |
-| Weight, height, temperature | `Observation` (vital-signs) | LOINC `29463-7`, `8302-2`, `8310-5`; UCUM `kg`, `cm`, `Cel` |
+| Weight, height, temperature | `Observation` (vital-signs; weight and temperature: German profiles `observation-de-vitalsign-koerpergewicht` / `-koerpertemperatur`) | LOINC `29463-7`, `8302-2`, `8310-5`; SNOMED CT `27113001` (weight), `276885007` (temperature); UCUM `kg`, `cm`, `Cel` |
 | Mood, sleep, symptoms, PHQ-9 | `Observation` (survey) | local `mood-rating`; LOINC `93832-4`, `44261-6`; SNOMED CT findings (tremor `26079004`, diarrhoea `62315008`, …) |
 | Personal target range | `Goal` | target measure LOINC `74806-1`, `detailRange` in `mmol/L` |
 | Monitoring schedule | `CarePlan` | category SNOMED `1285702007` Monitoring of lithium therapy; activities with LOINC codes |
@@ -56,7 +56,7 @@ The full list of 24 resource types is in the `CapabilityStatement` (`fhir/Capabi
 ```json
 {
   "resourceType": "Patient", "id": "anna",
-  "meta": { "profile": ["http://hl7.org/fhir/uv/ips/StructureDefinition/Patient-uv-ips"] },
+  "meta": { "profile": ["https://lithium-companion.example/fhir/StructureDefinition/lithium-companion-patient-de"] },
   "identifier": [{
     "use": "official",
     "type": { "coding": [{ "system": "http://fhir.de/CodeSystem/identifier-type-de-basis", "code": "KVZ10" }] },
@@ -67,12 +67,14 @@ The full list of 24 resource types is in the `CapabilityStatement` (`fhir/Capabi
   "communication": [{ "language": { "coding": [{ "system": "urn:ietf:bcp:47", "code": "de" }] }, "preferred": true }]
 }
 ```
-`A123456780` is a pseudonymous KVNR with a correct check digit (`lcfhir/kvnr.py`).
+`A123456780` is a pseudonymous KVNR with a correct check digit (`lcfhir/kvnr.py`). The profile
+`lithium-companion-patient-de` is IPS Patient plus the German `identifier-kvid-10` (see above).
 
 ### Condition with SNOMED CT and ICD-10-GM (`Condition-anna-bipolar.json`)
 ```json
 {
   "resourceType": "Condition", "id": "anna-bipolar",
+  "meta": { "profile": ["https://lithium-companion.example/fhir/StructureDefinition/lithium-companion-condition-de"] },
   "clinicalStatus": { "coding": [{ "system": "http://terminology.hl7.org/CodeSystem/condition-clinical", "code": "remission" }] },
   "verificationStatus": { "coding": [{ "system": "http://terminology.hl7.org/CodeSystem/condition-ver-status", "code": "confirmed" }] },
   "code": { "coding": [

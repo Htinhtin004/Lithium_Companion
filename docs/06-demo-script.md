@@ -15,7 +15,7 @@ switch on **Code lens** if the audience is technical. Keep a terminal ready for 
 | 3:30 | Step 7 → Clinic | "Urgent level: 1.1 mmol/L, a valid trough. Anna is now top of Dr. Weber's risk-sorted list." (Optional: `python tools/lab_feed.py --value 1.1` with auto-sync on.) |
 | 4:00 | Step 8 | "Dr. Weber tries 600 mg in the twin, prescribes it — a new MedicationRequest — and the CarePlan schedules a re-check in 7 days." |
 | 4:30 | Step 9 → Point of care, Pharmacist / Emergency | "The pharmacy sees lithium and what to avoid, but not the diagnosis. Every look is an AuditEvent Anna can see. The same IPS works in an emergency department abroad — even as an offline QR code." |
-| 4:50 | Interop Lab → IPS | "Under the hood: FHIR R4 with German base profiles, an IPS document, LOINC, SNOMED CT, UCUM, ICD-10-GM and ATC — all 78 codes checked on the HL7 terminology server." |
+| 4:50 | Interop Lab → IPS | "Under the hood: FHIR R4 with German base profiles, an IPS document, LOINC, SNOMED CT, UCUM, ICD-10-GM and ATC — all 80 codes checked on the HL7 terminology server (German ICD-10-GM and ATC on tx.fhir.de)." |
 
 **Backup if something fails:** every step also works by clicking manually; the app needs no internet
 (the weather card falls back to "simulate heatwave").
