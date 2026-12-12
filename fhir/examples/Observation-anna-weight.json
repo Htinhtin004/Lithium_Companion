@@ -1,6 +1,11 @@
 {
   "resourceType": "Observation",
   "id": "anna-weight-1",
+  "meta": {
+    "profile": [
+      "http://fhir.de/StructureDefinition/observation-de-vitalsign-koerpergewicht"
+    ]
+  },
   "status": "final",
   "category": [
     {
@@ -18,6 +23,11 @@
       {
         "system": "http://loinc.org",
         "code": "29463-7",
+        "display": "Body weight"
+      },
+      {
+        "system": "http://snomed.info/sct",
+        "code": "27113001",
         "display": "Body weight"
       }
     ]

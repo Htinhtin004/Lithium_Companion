@@ -8,8 +8,8 @@ import datetime as dt
 import re
 
 from . import kvnr
-from .terminology import (BASE, SYSTEMS, TARGET_DEFAULT, TOXIC_LEVEL, TROUGH_WINDOW_H,
-                          atc, cc, coding, local, loinc, quantity, sct)
+from .terminology import (BASE, ICD10GM_VERSION, PROFILES, SYSTEMS, TARGET_DEFAULT, TOXIC_LEVEL, TROUGH_WINDOW_H, VITAL_SCT,
+                          atc, atc_de, cc, coding, local, loinc, quantity, sct)
 
 DEMO_TODAY = dt.date(2026, 12, 7)
 
@@ -83,7 +83,7 @@ LITHIUM_MED = {
     "coding": [
         sct("lithium_400_pr"),
         atc("N05AN01"),
-        coding("atc_de", "N05AN01", "Lithium"),
+        atc_de("N05AN01"),
     ],
     "text": "Lithium carbonate 400 mg prolonged-release tablet",
 }
@@ -100,7 +100,7 @@ def patient(pid, family, given, gender, birth, kv9, city="Potsdam", postal="1448
     return {
         "resourceType": "Patient",
         "id": pid,
-        "meta": {"profile": ["http://hl7.org/fhir/uv/ips/StructureDefinition/Patient-uv-ips"]},
+        "meta": {"profile": [PROFILES["patient"]]},
         "identifier": [{
             "use": "official",
             "type": cc(coding("idtype_de", "KVZ10", "Krankenversichertennummer")),
@@ -158,14 +158,14 @@ def condition_bipolar(pid, onset, recorded):
     return {
         "resourceType": "Condition",
         "id": pid + "-bipolar",
-        "meta": {"profile": ["http://hl7.org/fhir/uv/ips/StructureDefinition/Condition-uv-ips"]},
+        "meta": {"profile": [PROFILES["condition"]]},
         "clinicalStatus": cc(coding("cond_clin", "remission", "Remission")),
         "verificationStatus": cc(coding("cond_ver", "confirmed", "Confirmed")),
         "category": [cc(coding("cond_cat", "problem-list-item", "Problem List Item"))],
         "code": {
             "coding": [
                 sct("bipolar1"),
-                dict(coding("icd10gm", "F31.7", "Bipolare affektive Störung, gegenwärtig remittiert"), version="2026"),
+                dict(coding("icd10gm", "F31.7", "Bipolare affektive Störung, gegenwärtig remittiert"), version=ICD10GM_VERSION),
             ],
             "text": "Bipolar I disorder, currently in remission",
         },
@@ -340,17 +340,20 @@ def survey_obs(pid, oid, code_cc, when, **value):
 
 
 def vital_obs(pid, oid, key, value, unit, when):
-    return {
+    obs = {
         "resourceType": "Observation",
         "id": oid,
         "status": "final",
         "category": [cc(coding("obs_cat", "vital-signs", "Vital Signs"))],
-        "code": cc(loinc(key)),
+        "code": cc(loinc(key), *([sct(VITAL_SCT[key])] if key in VITAL_SCT else [])),
         "subject": ref("Patient", pid),
         "effectiveDateTime": when,
         "performer": [ref("Patient", pid)],
         "valueQuantity": quantity(value, unit),
     }
+    if key in PROFILES:  # German vital-sign profile (de.basisprofil.r4)
+        obs = {"resourceType": obs.pop("resourceType"), "id": obs.pop("id"), "meta": {"profile": [PROFILES[key]]}, **obs}
+    return obs
 
 
 def careplan(pid, activities, author="dr-weber"):

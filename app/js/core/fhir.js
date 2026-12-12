@@ -24,6 +24,13 @@
     throw new Error('unknown local code ' + code);
   }
   function atc(code) { return coding('atc', code, SEED.atc[code] || SEED.atcClasses[code]); }
+  /** BfArM ATC Coding; de.basisprofil.r4 CodingATC requires a version. */
+  function atcDe(code) { var c = coding('atc_de', code, SEED.atcDe[code]); c.version = SEED.atcDeVersion; return c; }
+  /** Vital sign coded with LOINC + SNOMED CT and tagged with the German vital-sign profile. */
+  function vitalObs(id, pid, key, at) {
+    var o = obsBase(id, pid, 'vital-signs', cc([loinc(key), sct(SEED.vitalSct[key])]), U.dateTime(at), true);
+    return Object.assign({ resourceType: o.resourceType, id: o.id, meta: { profile: [SEED.profiles[key]] } }, o);
+  }
   function cc(codings, text) { var o = { coding: [].concat(codings) }; if (text) o.text = text; return o; }
   function qty(value, unit) {
     if (!(unit in SEED.ucum)) throw new Error('unit not in UCUM list: ' + unit);
@@ -34,7 +41,7 @@
   function sctCode(key) { return SEED.sct[key][0]; }
 
   var LITHIUM_MED = {
-    coding: [sct('lithium_400_pr'), atc('N05AN01'), coding('atc_de', 'N05AN01', 'Lithium')],
+    coding: [sct('lithium_400_pr'), atc('N05AN01'), atcDe('N05AN01')],
     text: 'Lithium carbonate 400 mg prolonged-release tablet'
   };
 
@@ -284,7 +291,7 @@
     return o;
   }
   function temperatureObs(pid, celsius, at) {
-    var o = obsBase(pid + '-temp-' + U.uid('t'), pid, 'vital-signs', cc(loinc('temperature')), U.dateTime(at), true);
+    var o = vitalObs(pid + '-temp-' + U.uid('t'), pid, 'temperature', at);
     o.valueQuantity = qty(celsius, 'Cel');
     return o;
   }
@@ -294,7 +301,7 @@
     return o;
   }
   function weightObs(pid, kg, at) {
-    var o = obsBase(pid + '-weight-' + U.uid('w'), pid, 'vital-signs', cc(loinc('weight')), U.dateTime(at), true);
+    var o = vitalObs(pid + '-weight-' + U.uid('w'), pid, 'weight', at);
     o.valueQuantity = qty(kg, 'kg');
     return o;
   }

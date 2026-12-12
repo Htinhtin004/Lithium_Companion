@@ -37,7 +37,7 @@ code in place.
 
 FHIR R4 4.0.1 · de.basisprofil.r4 (KVNR, ICD-10-GM, BfArM ATC) · HL7 IPS (basis of the EU Patient Summary) ·
 SNOMED CT · LOINC · UCUM (German lab units) · WHO ATC · SMART on FHIR scopes · GDPR Art. 9 consent.
-All 78 standard codes are verified on the HL7 terminology server — see [docs/terminology-check.md](docs/terminology-check.md).
+All 80 standard codes are verified on the HL7 terminology server (German ICD-10-GM and BfArM ATC on tx.fhir.de) — see [docs/terminology-check.md](docs/terminology-check.md).
 
 ## Quick start
 
@@ -70,7 +70,7 @@ curl "http://localhost:8080/fhir/Patient/anna/\$summary?withhold-diagnosis=true"
 python -m unittest discover -s tests -v     # Python: model, IPS, consent, KVNR, server
 python tools/generate_fhir.py --check       # committed FHIR files match the source
 python tools/validate_fhir.py               # structure, codes, IPS rules of every resource
-python tools/check_terminology.py           # every code against tx.fhir.org (needs internet)
+python tools/check_terminology.py           # every code against tx.fhir.org / tx.fhir.de (needs internet)
 node tests/js/run-node.js                   # JavaScript core tests (or open app/tests.html)
 ```
 
@@ -84,9 +84,9 @@ app/            web app (no build step): index.html, styles.css, js/core, js/ui,
 server/         FHIR R4 demo server (Python standard library)
 lcfhir/         single source of truth: terminology, resources, IPS, quality measure
 tools/          generate_fhir · validate_fhir · check_terminology · lab_feed
-fhir/           generated, validated artefacts: examples, story, IPS documents, terminology, seed transaction
+fhir/           generated, validated artefacts: examples, story, IPS documents, terminology, German profiles, seed transaction
 docs/           use case, data model, rules, terminology, ethics, demo script, architecture
-tests/          Python tests + Node runner for the JavaScript tests
+tests/          Python tests, Node runner for the JavaScript tests, fhir-negative (must fail validation)
 .github/        CI, HL7 validator, terminology check, GitHub Pages, templates
 ```
 

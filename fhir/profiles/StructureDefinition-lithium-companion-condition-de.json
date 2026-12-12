@@ -1,0 +1,58 @@
+{
+  "resourceType": "StructureDefinition",
+  "id": "lithium-companion-condition-de",
+  "url": "https://lithium-companion.example/fhir/StructureDefinition/lithium-companion-condition-de",
+  "version": "2.0.0",
+  "name": "LithiumCompanionConditionDE",
+  "title": "Lithium Companion Condition DE",
+  "status": "draft",
+  "experimental": true,
+  "date": "2026-12-07",
+  "publisher": "Lithium Companion team, HPI Digital Health Interoperability 2026/27",
+  "description": "IPS Condition for Germany: SNOMED CT for the clinical meaning plus an ICD-10-GM Coding (BfArM) that follows the German base profile CodingICD10GM (system, version and code required).",
+  "fhirVersion": "4.0.1",
+  "kind": "resource",
+  "abstract": false,
+  "type": "Condition",
+  "baseDefinition": "http://hl7.org/fhir/uv/ips/StructureDefinition/Condition-uv-ips",
+  "derivation": "constraint",
+  "differential": {
+    "element": [
+      {
+        "id": "Condition.code.coding",
+        "path": "Condition.code.coding",
+        "slicing": {
+          "discriminator": [
+            {
+              "type": "pattern",
+              "path": "system"
+            }
+          ],
+          "rules": "open"
+        }
+      },
+      {
+        "id": "Condition.code.coding:icd10gm",
+        "path": "Condition.code.coding",
+        "sliceName": "icd10gm",
+        "min": 0,
+        "max": "1",
+        "mustSupport": true,
+        "type": [
+          {
+            "code": "Coding",
+            "profile": [
+              "http://fhir.de/StructureDefinition/CodingICD10GM"
+            ]
+          }
+        ]
+      },
+      {
+        "id": "Condition.code.coding:icd10gm.system",
+        "path": "Condition.code.coding.system",
+        "min": 1,
+        "patternUri": "http://fhir.de/CodeSystem/bfarm/icd-10-gm"
+      }
+    ]
+  }
+}

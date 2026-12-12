@@ -74,6 +74,9 @@ LOINC = {
 SCT = {
     "bipolar": ("13746004", "Bipolar disorder"),
     "bipolar1": ("371596008", "Bipolar I disorder"),
+    # observable entities required by the German vital-sign profiles (de.basisprofil.r4)
+    "body_weight": ("27113001", "Body weight"),
+    "core_body_temp": ("276885007", "Core body temperature"),
     "tremor": ("26079004", "Tremor"),
     "diarrhea": ("62315008", "Diarrhea"),
     "vomiting": ("422400008", "Vomiting"),
@@ -97,6 +100,7 @@ SCT = {
     "oral_route": ("26643006", "Oral route"),
 }
 
+ICD10GM_VERSION = "2026"  # de.basisprofil.r4 CodingICD10GM makes Coding.version mandatory
 ICD10GM = {"bipolar_remission": ("F31.7", "Bipolare affektive Störung, gegenwärtig remittiert")}
 
 # --- WHO ATC (drugs and classes) -------------------------------------------
@@ -182,6 +186,28 @@ def atc(code):
     return coding("atc", code, display)
 
 
+# BfArM ATC (German edition). de.basisprofil.r4 CodingATC makes Coding.version mandatory.
+ATC_DE_VERSION = "2026"
+ATC_DE = {"N05AN01": "Lithium"}
+
+
+def atc_de(code):
+    c = coding("atc_de", code, ATC_DE[code])
+    c["version"] = ATC_DE_VERSION
+    return c
+
+
+# Profiles. de.basisprofil.r4 1.6.0 has no Patient or Condition profile (those are in gematik ISiK), so the
+# project derives its own from the IPS profiles and slices the German building blocks in (fhir/profiles/).
+PROFILES = {
+    "patient": BASE + "/StructureDefinition/lithium-companion-patient-de",
+    "condition": BASE + "/StructureDefinition/lithium-companion-condition-de",
+    "weight": "http://fhir.de/StructureDefinition/observation-de-vitalsign-koerpergewicht",
+    "temperature": "http://fhir.de/StructureDefinition/observation-de-vitalsign-koerpertemperatur",
+}
+VITAL_SCT = {"weight": "body_weight", "temperature": "core_body_temp"}
+
+
 def local(code):
     for c, display, _ in LOCAL:
         if c == code:
@@ -213,7 +239,8 @@ def known_codes():
         pairs.add((SYSTEMS["icd10gm"], code))
     for code in list(ATC) + list(ATC_CLASSES):
         pairs.add((SYSTEMS["atc"], code))
-    pairs.add((SYSTEMS["atc_de"], "N05AN01"))
+    for code in ATC_DE:
+        pairs.add((SYSTEMS["atc_de"], code))
     for unit in UCUM:
         pairs.add((SYSTEMS["ucum"], unit))
     for code, _, _ in LOCAL:

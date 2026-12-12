@@ -17,7 +17,8 @@
       {
         "system": "http://fhir.de/CodeSystem/bfarm/atc",
         "code": "N05AN01",
-        "display": "Lithium"
+        "display": "Lithium",
+        "version": "2026"
       }
     ],
     "text": "Lithium carbonate 400 mg prolonged-release tablet"

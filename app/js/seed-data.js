@@ -148,6 +148,14 @@
    "371596008",
    "Bipolar I disorder"
   ],
+  "body_weight": [
+   "27113001",
+   "Body weight"
+  ],
+  "core_body_temp": [
+   "276885007",
+   "Core body temperature"
+  ],
   "tremor": [
    "26079004",
    "Tremor"
@@ -256,6 +264,20 @@
   "C09C": "ANGIOTENSIN II RECEPTOR BLOCKERS (ARBs), PLAIN",
   "C09D": "ANGIOTENSIN II RECEPTOR BLOCKERS (ARBs), COMBINATIONS",
   "C03A": "LOW-CEILING DIURETICS, THIAZIDES"
+ },
+ "atcDe": {
+  "N05AN01": "Lithium"
+ },
+ "atcDeVersion": "2026",
+ "profiles": {
+  "patient": "https://lithium-companion.example/fhir/StructureDefinition/lithium-companion-patient-de",
+  "condition": "https://lithium-companion.example/fhir/StructureDefinition/lithium-companion-condition-de",
+  "weight": "http://fhir.de/StructureDefinition/observation-de-vitalsign-koerpergewicht",
+  "temperature": "http://fhir.de/StructureDefinition/observation-de-vitalsign-koerpertemperatur"
+ },
+ "vitalSct": {
+  "weight": "body_weight",
+  "temperature": "core_body_temp"
  },
  "ucum": {
   "mmol/L": "millimole per liter",
@@ -799,7 +821,7 @@
    "id": "anna",
    "meta": {
     "profile": [
-     "http://hl7.org/fhir/uv/ips/StructureDefinition/Patient-uv-ips"
+     "https://lithium-companion.example/fhir/StructureDefinition/lithium-companion-patient-de"
     ]
    },
    "identifier": [
@@ -857,7 +879,7 @@
    "id": "anna-bipolar",
    "meta": {
     "profile": [
-     "http://hl7.org/fhir/uv/ips/StructureDefinition/Condition-uv-ips"
+     "https://lithium-companion.example/fhir/StructureDefinition/lithium-companion-condition-de"
     ]
    },
    "clinicalStatus": {
@@ -935,7 +957,8 @@
      {
       "system": "http://fhir.de/CodeSystem/bfarm/atc",
       "code": "N05AN01",
-      "display": "Lithium"
+      "display": "Lithium",
+      "version": "2026"
      }
     ],
     "text": "Lithium carbonate 400 mg prolonged-release tablet"
@@ -5297,7 +5320,8 @@
      {
       "system": "http://fhir.de/CodeSystem/bfarm/atc",
       "code": "N05AN01",
-      "display": "Lithium"
+      "display": "Lithium",
+      "version": "2026"
      }
     ],
     "text": "Lithium carbonate 400 mg prolonged-release tablet"
@@ -5350,7 +5374,8 @@
      {
       "system": "http://fhir.de/CodeSystem/bfarm/atc",
       "code": "N05AN01",
-      "display": "Lithium"
+      "display": "Lithium",
+      "version": "2026"
      }
     ],
     "text": "Lithium carbonate 400 mg prolonged-release tablet"
@@ -5403,7 +5428,8 @@
      {
       "system": "http://fhir.de/CodeSystem/bfarm/atc",
       "code": "N05AN01",
-      "display": "Lithium"
+      "display": "Lithium",
+      "version": "2026"
      }
     ],
     "text": "Lithium carbonate 400 mg prolonged-release tablet"
@@ -5440,6 +5466,11 @@
   {
    "resourceType": "Observation",
    "id": "anna-weight-1",
+   "meta": {
+    "profile": [
+     "http://fhir.de/StructureDefinition/observation-de-vitalsign-koerpergewicht"
+    ]
+   },
    "status": "final",
    "category": [
     {
@@ -5457,6 +5488,11 @@
      {
       "system": "http://loinc.org",
       "code": "29463-7",
+      "display": "Body weight"
+     },
+     {
+      "system": "http://snomed.info/sct",
+      "code": "27113001",
       "display": "Body weight"
      }
     ]
@@ -5763,7 +5799,7 @@
    "id": "peter",
    "meta": {
     "profile": [
-     "http://hl7.org/fhir/uv/ips/StructureDefinition/Patient-uv-ips"
+     "https://lithium-companion.example/fhir/StructureDefinition/lithium-companion-patient-de"
     ]
    },
    "identifier": [
@@ -5821,7 +5857,7 @@
    "id": "peter-bipolar",
    "meta": {
     "profile": [
-     "http://hl7.org/fhir/uv/ips/StructureDefinition/Condition-uv-ips"
+     "https://lithium-companion.example/fhir/StructureDefinition/lithium-companion-condition-de"
     ]
    },
    "clinicalStatus": {
@@ -5899,7 +5935,8 @@
      {
       "system": "http://fhir.de/CodeSystem/bfarm/atc",
       "code": "N05AN01",
-      "display": "Lithium"
+      "display": "Lithium",
+      "version": "2026"
      }
     ],
     "text": "Lithium carbonate 400 mg prolonged-release tablet"
@@ -8680,7 +8717,8 @@
      {
       "system": "http://fhir.de/CodeSystem/bfarm/atc",
       "code": "N05AN01",
-      "display": "Lithium"
+      "display": "Lithium",
+      "version": "2026"
      }
     ],
     "text": "Lithium carbonate 400 mg prolonged-release tablet"
@@ -8733,7 +8771,8 @@
      {
       "system": "http://fhir.de/CodeSystem/bfarm/atc",
       "code": "N05AN01",
-      "display": "Lithium"
+      "display": "Lithium",
+      "version": "2026"
      }
     ],
     "text": "Lithium carbonate 400 mg prolonged-release tablet"
@@ -8831,7 +8870,7 @@
    "id": "lena",
    "meta": {
     "profile": [
-     "http://hl7.org/fhir/uv/ips/StructureDefinition/Patient-uv-ips"
+     "https://lithium-companion.example/fhir/StructureDefinition/lithium-companion-patient-de"
     ]
    },
    "identifier": [
@@ -8889,7 +8928,7 @@
    "id": "lena-bipolar",
    "meta": {
     "profile": [
-     "http://hl7.org/fhir/uv/ips/StructureDefinition/Condition-uv-ips"
+     "https://lithium-companion.example/fhir/StructureDefinition/lithium-companion-condition-de"
     ]
    },
    "clinicalStatus": {
@@ -8967,7 +9006,8 @@
      {
       "system": "http://fhir.de/CodeSystem/bfarm/atc",
       "code": "N05AN01",
-      "display": "Lithium"
+      "display": "Lithium",
+      "version": "2026"
      }
     ],
     "text": "Lithium carbonate 400 mg prolonged-release tablet"
@@ -9824,7 +9864,8 @@
      {
       "system": "http://fhir.de/CodeSystem/bfarm/atc",
       "code": "N05AN01",
-      "display": "Lithium"
+      "display": "Lithium",
+      "version": "2026"
      }
     ],
     "text": "Lithium carbonate 400 mg prolonged-release tablet"
@@ -9877,7 +9918,8 @@
      {
       "system": "http://fhir.de/CodeSystem/bfarm/atc",
       "code": "N05AN01",
-      "display": "Lithium"
+      "display": "Lithium",
+      "version": "2026"
      }
     ],
     "text": "Lithium carbonate 400 mg prolonged-release tablet"
@@ -9916,7 +9958,7 @@
    "id": "mehmet",
    "meta": {
     "profile": [
-     "http://hl7.org/fhir/uv/ips/StructureDefinition/Patient-uv-ips"
+     "https://lithium-companion.example/fhir/StructureDefinition/lithium-companion-patient-de"
     ]
    },
    "identifier": [
@@ -9974,7 +10016,7 @@
    "id": "mehmet-bipolar",
    "meta": {
     "profile": [
-     "http://hl7.org/fhir/uv/ips/StructureDefinition/Condition-uv-ips"
+     "https://lithium-companion.example/fhir/StructureDefinition/lithium-companion-condition-de"
     ]
    },
    "clinicalStatus": {
@@ -10052,7 +10094,8 @@
      {
       "system": "http://fhir.de/CodeSystem/bfarm/atc",
       "code": "N05AN01",
-      "display": "Lithium"
+      "display": "Lithium",
+      "version": "2026"
      }
     ],
     "text": "Lithium carbonate 400 mg prolonged-release tablet"
@@ -11085,7 +11128,7 @@
    "id": "jonas",
    "meta": {
     "profile": [
-     "http://hl7.org/fhir/uv/ips/StructureDefinition/Patient-uv-ips"
+     "https://lithium-companion.example/fhir/StructureDefinition/lithium-companion-patient-de"
     ]
    },
    "identifier": [
@@ -11143,7 +11186,7 @@
    "id": "jonas-bipolar",
    "meta": {
     "profile": [
-     "http://hl7.org/fhir/uv/ips/StructureDefinition/Condition-uv-ips"
+     "https://lithium-companion.example/fhir/StructureDefinition/lithium-companion-condition-de"
     ]
    },
    "clinicalStatus": {
@@ -11221,7 +11264,8 @@
      {
       "system": "http://fhir.de/CodeSystem/bfarm/atc",
       "code": "N05AN01",
-      "display": "Lithium"
+      "display": "Lithium",
+      "version": "2026"
      }
     ],
     "text": "Lithium carbonate 400 mg prolonged-release tablet"
@@ -12372,7 +12416,8 @@
      {
       "system": "http://fhir.de/CodeSystem/bfarm/atc",
       "code": "N05AN01",
-      "display": "Lithium"
+      "display": "Lithium",
+      "version": "2026"
      }
     ],
     "text": "Lithium carbonate 400 mg prolonged-release tablet"

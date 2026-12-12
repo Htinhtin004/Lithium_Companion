@@ -77,7 +77,8 @@ class DataTest(unittest.TestCase):
             self.assertEqual(validate.check_resource(res), [], name)
 
     def test_conformance_resources_valid(self):
-        for res in [conformance.code_system(), conformance.capability_statement()] + conformance.value_sets():
+        for res in ([conformance.code_system(), conformance.capability_statement()] + conformance.value_sets()
+                    + conformance.structure_definitions()):
             self.assertEqual(validate.check_resource(res), [], res["id"])
 
     def test_validator_catches_wrong_code_and_display(self):
@@ -160,6 +161,55 @@ class TerminologyTest(unittest.TestCase):
             self.assertLessEqual(len(inc["concept"]), 15)
             for c in inc["concept"]:
                 self.assertIn((inc["system"], c["code"]), known)
+
+
+class GermanBaseProfileTest(unittest.TestCase):
+    """de.basisprofil.r4 1.6.0 rules the HL7 validator only applies when a resource claims the profile."""
+
+    def setUp(self):
+        self.seed = model.seed_resources()
+
+    def _codings(self, system):
+        out = []
+
+        def walk(n):
+            if isinstance(n, dict):
+                if n.get("system") == system:
+                    out.append(n)
+                for v in n.values():
+                    walk(v)
+            elif isinstance(n, list):
+                for v in n:
+                    walk(v)
+        walk(self.seed)
+        return out
+
+    def test_bfarm_atc_and_icd10gm_carry_version(self):
+        for key in ("atc_de", "icd10gm"):
+            codings = self._codings(terminology.SYSTEMS[key])
+            self.assertTrue(codings, key)
+            for c in codings:
+                self.assertTrue(c.get("version"), "%s %s without version" % (key, c["code"]))
+
+    def test_patient_and_condition_claim_german_profiles(self):
+        for res in self.seed:
+            if res["resourceType"] == "Patient":
+                self.assertEqual(res["meta"]["profile"], [terminology.PROFILES["patient"]])
+            if res["resourceType"] == "Condition":
+                self.assertEqual(res["meta"]["profile"], [terminology.PROFILES["condition"]])
+
+    def test_weight_uses_german_vital_sign_profile_with_snomed(self):
+        weights = [r for r in self.seed if r["resourceType"] == "Observation"
+                   and r["code"]["coding"][0]["code"] == terminology.LOINC["weight"][0]]
+        self.assertTrue(weights)
+        for w in weights:
+            self.assertEqual(w["meta"]["profile"], [terminology.PROFILES["weight"]])
+            self.assertIn(terminology.sct("body_weight"), w["code"]["coding"])
+
+    def test_validator_catches_missing_version(self):
+        cond = copy.deepcopy(next(r for r in self.seed if r["resourceType"] == "Condition"))
+        del cond["code"]["coding"][1]["version"]
+        self.assertIn("without version", " | ".join(validate.check_resource(cond)))
 
 
 if __name__ == "__main__":

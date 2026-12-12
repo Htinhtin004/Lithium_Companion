@@ -1,0 +1,58 @@
+{
+  "resourceType": "Condition",
+  "id": "neg-icd-without-version",
+  "meta": {
+    "profile": [
+      "https://lithium-companion.example/fhir/StructureDefinition/lithium-companion-condition-de"
+    ]
+  },
+  "clinicalStatus": {
+    "coding": [
+      {
+        "system": "http://terminology.hl7.org/CodeSystem/condition-clinical",
+        "code": "remission",
+        "display": "Remission"
+      }
+    ]
+  },
+  "verificationStatus": {
+    "coding": [
+      {
+        "system": "http://terminology.hl7.org/CodeSystem/condition-ver-status",
+        "code": "confirmed",
+        "display": "Confirmed"
+      }
+    ]
+  },
+  "category": [
+    {
+      "coding": [
+        {
+          "system": "http://terminology.hl7.org/CodeSystem/condition-category",
+          "code": "problem-list-item",
+          "display": "Problem List Item"
+        }
+      ]
+    }
+  ],
+  "code": {
+    "coding": [
+      {
+        "system": "http://snomed.info/sct",
+        "code": "371596008",
+        "display": "Bipolar I disorder"
+      },
+      {
+        "system": "http://fhir.de/CodeSystem/bfarm/icd-10-gm",
+        "code": "F31.7",
+        "display": "Bipolare affektive Störung, gegenwärtig remittiert"
+      }
+    ],
+    "text": "Bipolar I disorder, currently in remission"
+  },
+  "subject": {
+    "reference": "Patient/anna"
+  },
+  "onsetDateTime": "2018-05",
+  "recordedDate": "2018-06-12"
+}

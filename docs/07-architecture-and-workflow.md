@@ -32,7 +32,7 @@ server/fhir_server.py                app/  (static web app, no build step, no de
 | Workflow | Runs | Checks |
 |---|---|---|
 | `ci.yml` | every push and pull request | Python unit tests (core + server), `generate_fhir.py --check` (committed FHIR is up to date), `validate_fhir.py` (structure, codes, IPS rules), JavaScript tests in Node |
-| `fhir-validator.yml` | push to `main` touching `fhir/`, weekly, manual | official **HL7 FHIR Validator** against FHIR 4.0.1, HL7 IPS and de.basisprofil.r4, with the project CodeSystem/ValueSets loaded; report uploaded as artifact |
+| `fhir-validator.yml` | push to `main` touching `fhir/`, weekly, manual | official **HL7 FHIR Validator** against FHIR 4.0.1, HL7 IPS 2.0.1 and de.basisprofil.r4 1.6.0 (pinned), with the project CodeSystem/ValueSets and German profiles (`fhir/profiles`) loaded; plus a negative test that broken German resources in `tests/fhir-negative` are rejected; reports uploaded as artifacts |
 | `terminology.yml` | weekly, manual | `check_terminology.py` against tx.fhir.org; report uploaded as artifact |
 | `pages.yml` | push to `main` | publishes `app/` (and `fhir/` for browsing) to GitHub Pages |
 

@@ -3,7 +3,7 @@ name: HL7 FHIR Validator
 on:
   push:
     branches: [main]
-    paths: ["fhir/**", "lcfhir/**"]
+    paths: ["fhir/**", "lcfhir/**", "tests/fhir-negative/**"]
   schedule:
     - cron: "0 5 * * 1"
   workflow_dispatch:
@@ -22,16 +22,29 @@ jobs:
           java-version: "17"
       - name: Download the official HL7 validator
         run: curl -sSL -o validator_cli.jar https://github.com/hapifhir/org.hl7.fhir.core/releases/latest/download/validator_cli.jar
-      - name: Validate examples, IPS documents and terminology
-        # FHIR 4.0.1 + HL7 IPS + German base profiles; the project's own CodeSystem/ValueSets are loaded from fhir/terminology.
+      - name: Validate examples, IPS documents, terminology and profiles
+        # FHIR 4.0.1 + HL7 IPS 2.0.1 + German base profiles 1.6.0 (pinned, so results are reproducible).
+        # The project's CodeSystem/ValueSets (fhir/terminology) and German profiles (fhir/profiles) are loaded too.
         run: |
           java -jar validator_cli.jar \
-            fhir/examples fhir/examples/story fhir/ips fhir/terminology fhir/CapabilityStatement-lithium-companion-server.json \
+            fhir/examples fhir/examples/story fhir/ips fhir/terminology fhir/profiles fhir/CapabilityStatement-lithium-companion-server.json \
             -version 4.0.1 \
-            -ig hl7.fhir.uv.ips \
-            -ig de.basisprofil.r4 \
+            -ig hl7.fhir.uv.ips#2.0.1 \
+            -ig de.basisprofil.r4#1.6.0 \
             -ig fhir/terminology \
+            -ig fhir/profiles \
             -output validation-outcome.json
+      - name: Negative test – broken German data must be rejected
+        # tests/fhir-negative holds an ICD-10-GM coding without version and a body weight with an invalid SNOMED CT
+        # code. The validator must report errors (exit code 1); if it accepts them, the German profiles are not applied.
+        run: |
+          if java -jar validator_cli.jar tests/fhir-negative \
+               -version 4.0.1 -ig hl7.fhir.uv.ips#2.0.1 -ig de.basisprofil.r4#1.6.0 \
+               -ig fhir/terminology -ig fhir/profiles -output negative-outcome.json; then
+            echo "::error::Broken German resources were accepted – the de.basisprofil.r4 rules are not enforced"
+            exit 1
+          fi
+          echo "Broken resources were rejected as expected."
       - name: Upload report
         if: always()
         uses: actions/upload-artifact@v7
@@ -39,3 +52,4 @@ jobs:
           name: hl7-validator-report
           path: |
             validation-outcome.json
+            negative-outcome.json

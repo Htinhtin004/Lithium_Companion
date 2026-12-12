@@ -496,7 +496,7 @@
       '<div class="stat"><b>4</b><span>' + L('parties share responsibility: patient, psychiatrist, GP, pharmacy', 'Beteiligte teilen sich die Verantwortung: Patientin, Psychiaterin, Hausarzt, Apotheke') + '</span></div></section>' +
       '<section class="grid3">' + cards.map(function (c) { return '<article class="card feature"><div class="ico" aria-hidden="true">' + c[0] + '</div><h3>' + c[1] + '</h3><p>' + c[2] + '</p></article>'; }).join('') + '</section>' +
       '<section class="card standards"><h2>' + L('Built on open standards (Germany-ready)', 'Auf offenen Standards (für Deutschland)') + '</h2><div class="chips">' +
-      ['HL7 FHIR R4 (4.0.1)', 'de.basisprofil.r4 (KVNR, ICD-10-GM, BfArM ATC)', 'HL7 IPS / EU Patient Summary', 'SNOMED CT', 'LOINC', 'UCUM (German lab units)', 'WHO ATC', 'SMART on FHIR scopes', 'GDPR Art. 9 Consent'].map(function (s) { return '<span class="chip neutral">' + s + '</span>'; }).join('') +
+      ['HL7 FHIR R4 (4.0.1)', 'de.basisprofil.r4 1.6.0 (KVNR, ICD-10-GM, BfArM ATC, vital signs)', 'HL7 IPS / EU Patient Summary', 'SNOMED CT', 'LOINC', 'UCUM (German lab units)', 'WHO ATC', 'SMART on FHIR scopes', 'GDPR Art. 9 Consent'].map(function (s) { return '<span class="chip neutral">' + s + '</span>'; }).join('') +
       '</div><table class="map"><thead><tr><th>' + L('Data element', 'Datenelement') + '</th><th>FHIR</th><th>' + L('Coding', 'Kodierung') + '</th></tr></thead><tbody>' +
       [['Patient + KVNR', 'Patient', 'KVZ10 · BCP-47'], [L('Bipolar disorder', 'Bipolare Störung'), 'Condition', 'SNOMED CT 371596008 · ICD-10-GM F31.7'],
         [L('Lithium therapy', 'Lithiumtherapie'), 'MedicationStatement / Request / Administration', 'SNOMED CT 765613007 · ATC N05AN01 · UCUM mg'],

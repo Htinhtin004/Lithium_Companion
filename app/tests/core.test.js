@@ -94,6 +94,19 @@
     eq(o.valueQuantity.code, 'kg');
     eq(o.performer[0].reference, 'Patient/anna');
   });
+  test('fhir: weight and temperature follow the German vital-sign profiles (LOINC + SNOMED CT)', function () {
+    var w = F.weightObs('anna', 70.5, new Date());
+    eq(w.meta.profile[0], 'http://fhir.de/StructureDefinition/observation-de-vitalsign-koerpergewicht');
+    eq(w.code.coding[1].system + '|' + w.code.coding[1].code, 'http://snomed.info/sct|27113001');
+    var t = F.temperatureObs('anna', 38.2, new Date());
+    eq(t.meta.profile[0], 'http://fhir.de/StructureDefinition/observation-de-vitalsign-koerpertemperatur');
+    eq(t.code.coding[1].code, '276885007');
+  });
+  test('fhir: BfArM ATC coding carries the version required by de.basisprofil.r4', function () {
+    var a = F.administration('anna', 800, new Date());
+    var de = a.medicationCodeableConcept.coding.filter(function (c) { return c.system === 'http://fhir.de/CodeSystem/bfarm/atc'; })[0];
+    eq(de.version, '2026');
+  });
   test('seed: Lena\'s latest level was not taken as a 12-hour trough', function () {
     eq(F.troughOf(F.latest(fresh(), 'lena', F.loincCode('lithium'))).status, 'outside-window');
   });

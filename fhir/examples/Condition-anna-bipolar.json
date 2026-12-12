@@ -3,7 +3,7 @@
   "id": "anna-bipolar",
   "meta": {
     "profile": [
-      "http://hl7.org/fhir/uv/ips/StructureDefinition/Condition-uv-ips"
+      "https://lithium-companion.example/fhir/StructureDefinition/lithium-companion-condition-de"
     ]
   },
   "clinicalStatus": {
