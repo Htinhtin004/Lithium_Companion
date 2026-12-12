@@ -4,6 +4,7 @@
 Writes:
   fhir/examples/*.json           short, coded JSON examples (one resource each)
   fhir/terminology/*.json        CodeSystem and ValueSets
+  fhir/profiles/*.json           Patient and Condition profiles for Germany (IPS + de.basisprofil.r4)
   fhir/ips/*.json                IPS documents (full and diagnosis withheld)
   fhir/seed/seed-transaction.json  transaction Bundle that loads the demo into any FHIR server
   fhir/CapabilityStatement-lithium-companion-server.json
@@ -70,6 +71,8 @@ def build_outputs():
     value_sets = conformance.value_sets()
     for vs in value_sets:
         out["fhir/terminology/ValueSet-%s.json" % vs["id"]] = dump(vs)
+    for sd in conformance.structure_definitions():
+        out["fhir/profiles/StructureDefinition-%s.json" % sd["id"]] = dump(sd)
     cap = conformance.capability_statement()
     out["fhir/CapabilityStatement-%s.json" % cap["id"]] = dump(cap)
 
@@ -96,6 +99,10 @@ def build_outputs():
         "icd10gm": terminology.ICD10GM,
         "atc": terminology.ATC,
         "atcClasses": terminology.ATC_CLASSES,
+        "atcDe": terminology.ATC_DE,
+        "atcDeVersion": terminology.ATC_DE_VERSION,
+        "profiles": terminology.PROFILES,
+        "vitalSct": terminology.VITAL_SCT,
         "ucum": terminology.UCUM,
         "local": [{"code": c, "display": d} for c, d, _ in terminology.LOCAL],
         "troughWindow": terminology.TROUGH_WINDOW_H,

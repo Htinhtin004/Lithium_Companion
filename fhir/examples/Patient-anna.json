@@ -3,7 +3,7 @@
   "id": "anna",
   "meta": {
     "profile": [
-      "http://hl7.org/fhir/uv/ips/StructureDefinition/Patient-uv-ips"
+      "https://lithium-companion.example/fhir/StructureDefinition/lithium-companion-patient-de"
     ]
   },
   "identifier": [

@@ -1,5 +1,5 @@
 """CodeSystem, ValueSets and CapabilityStatement (conformance resources)."""
-from .terminology import (ATC_CLASSES, BASE, LOCAL, LOINC, SCT, SYSTEMS, UCUM)
+from .terminology import (ATC_CLASSES, BASE, LOCAL, LOINC, PROFILES, SCT, SYSTEMS, UCUM)
 
 VERSION = "2.0.0"
 DATE = "2026-12-07"
@@ -102,3 +102,51 @@ def capability_statement():
         }],
     })
     return cs
+
+
+# --------------------------------------------------------------------------
+# Profiles for Germany (differential only; the HL7 validator builds the snapshot)
+# --------------------------------------------------------------------------
+def _profile(rid, name, title, rtype, base, description, elements):
+    sd = _meta("StructureDefinition", rid, name, title, description)
+    sd.update({"fhirVersion": "4.0.1", "kind": "resource", "abstract": False, "type": rtype,
+               "baseDefinition": base, "derivation": "constraint", "differential": {"element": elements}})
+    return sd
+
+
+def structure_definitions():
+    """IPS profiles + German building blocks from de.basisprofil.r4 1.6.0.
+
+    de.basisprofil.r4 defines the KVNR identifier and the ICD-10-GM Coding but no Patient or Condition
+    profile, so these two small profiles slice the German blocks into the IPS profiles.
+    """
+    patient = _profile(
+        "lithium-companion-patient-de", "LithiumCompanionPatientDE", "Lithium Companion Patient DE", "Patient",
+        "http://hl7.org/fhir/uv/ips/StructureDefinition/Patient-uv-ips",
+        "IPS Patient for Germany: the statutory health insurance number (KVNR) follows the German base "
+        "profile identifier-kvid-10.",
+        [
+            {"id": "Patient.identifier", "path": "Patient.identifier",
+             "slicing": {"discriminator": [{"type": "pattern", "path": "system"}], "rules": "open"}},
+            {"id": "Patient.identifier:kvnr", "path": "Patient.identifier", "sliceName": "kvnr",
+             "min": 0, "max": "1", "mustSupport": True,
+             "type": [{"code": "Identifier", "profile": ["http://fhir.de/StructureDefinition/identifier-kvid-10"]}]},
+            {"id": "Patient.identifier:kvnr.system", "path": "Patient.identifier.system", "min": 1,
+             "patternUri": SYSTEMS["kvid"]},
+        ])
+    condition = _profile(
+        "lithium-companion-condition-de", "LithiumCompanionConditionDE", "Lithium Companion Condition DE", "Condition",
+        "http://hl7.org/fhir/uv/ips/StructureDefinition/Condition-uv-ips",
+        "IPS Condition for Germany: SNOMED CT for the clinical meaning plus an ICD-10-GM Coding (BfArM) that "
+        "follows the German base profile CodingICD10GM (system, version and code required).",
+        [
+            {"id": "Condition.code.coding", "path": "Condition.code.coding",
+             "slicing": {"discriminator": [{"type": "pattern", "path": "system"}], "rules": "open"}},
+            {"id": "Condition.code.coding:icd10gm", "path": "Condition.code.coding", "sliceName": "icd10gm",
+             "min": 0, "max": "1", "mustSupport": True,
+             "type": [{"code": "Coding", "profile": ["http://fhir.de/StructureDefinition/CodingICD10GM"]}]},
+            {"id": "Condition.code.coding:icd10gm.system", "path": "Condition.code.coding.system", "min": 1,
+             "patternUri": SYSTEMS["icd10gm"]},
+        ])
+    assert patient["url"] == PROFILES["patient"] and condition["url"] == PROFILES["condition"]
+    return [patient, condition]

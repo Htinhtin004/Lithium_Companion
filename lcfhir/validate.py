@@ -25,9 +25,10 @@ RESOURCE_TYPES = {
     "Patient", "Practitioner", "Organization", "RelatedPerson", "Device", "Condition", "MedicationStatement",
     "MedicationRequest", "MedicationAdministration", "Observation", "Goal", "CarePlan", "ServiceRequest",
     "Flag", "AllergyIntolerance", "DetectedIssue", "RiskAssessment", "Consent", "Provenance", "AuditEvent",
-    "MeasureReport", "Bundle", "Composition", "CodeSystem", "ValueSet", "CapabilityStatement",
+    "MeasureReport", "Bundle", "Composition", "CodeSystem", "ValueSet", "CapabilityStatement", "StructureDefinition",
     "OperationOutcome",
 }
+GERMAN_VERSIONED = {SYSTEMS["icd10gm"], SYSTEMS["atc_de"]}
 DIAGNOSIS_MARKERS = ("13746004", "371596008", "F31", "ipolar", "Condition/")
 
 
@@ -37,6 +38,9 @@ def _walk(node, path, issues, known):
             system, code = node["system"], node["code"]
             if system in CONTROLLED and (system, code) not in known:
                 issues.append("%s: unknown code %s|%s" % (path, system, code))
+            if system in GERMAN_VERSIONED and not node.get("version"):
+                # de.basisprofil.r4: CodingICD10GM and CodingATC require Coding.version
+                issues.append("%s: %s coding without version (required by de.basisprofil.r4)" % (path, code))
             expected = display_for(system, code)
             if "display" in node and expected and node["display"] != expected:
                 issues.append("%s: display '%s' should be '%s'" % (path, node["display"], expected))

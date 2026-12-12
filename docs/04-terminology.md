@@ -29,8 +29,8 @@ generated `app/js/seed-data.js`, so the app and the FHIR examples can never disa
 
 ## Verification
 
-* **Every** standard code (78 of them: LOINC, SNOMED CT, ICD-10-GM, WHO ATC, BfArM ATC, UCUM) was checked with
-  `$validate-code` on the HL7 terminology server — result and server displays in
+* **Every** standard code (80 of them: LOINC, SNOMED CT, ICD-10-GM, WHO ATC, BfArM ATC, UCUM) was checked with
+  `$validate-code` on the HL7 terminology server (German ICD-10-GM and BfArM ATC, with version, on tx.fhir.de) — result and server displays in
   [`terminology-check.md`](terminology-check.md). Re-run any time:
   `python tools/check_terminology.py --markdown docs/terminology-check.md`.
 * The Interop Lab in the app can run the same check live from the browser.

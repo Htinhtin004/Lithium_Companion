@@ -5,13 +5,30 @@ ICD-10-GM and BfArM ATC code systems); the patient summary follows **HL7 IPS** (
 also the basis of the EU Patient Summary (EPS). Every example in `fhir/` is generated from one Python source
 (`lcfhir/`) and validated (`tools/validate_fhir.py`, HL7 Validator in CI).
 
+### How the German base profiles are applied (de.basisprofil.r4 1.6.0)
+
+The German base profiles define **building blocks**, not complete Patient or Condition profiles (those live in
+gematik ISiK). The project therefore publishes two small profiles in `fhir/profiles/` that derive from the IPS
+profiles and slice the German blocks in. Resources claim them in `meta.profile`, so the HL7 validator really
+applies the German rules (loading the package alone does not).
+
+| German building block | Used in | Enforced |
+|---|---|---|
+| `identifier-kvid-10` | `Patient.identifier:kvnr` (lithium-companion-patient-de) | system `http://fhir.de/sid/gkv/kvid-10`, format `^[A-Z][0-9]{9}$` (kvid-1, severity *warning* by design); the check digit is checked by `lcfhir/kvnr.py` |
+| `CodingICD10GM` | `Condition.code.coding:icd10gm` (lithium-companion-condition-de) | system, **version** and code required |
+| `CodingATC` | BfArM ATC coding of lithium (`http://fhir.de/CodeSystem/bfarm/atc`, version 2026) | version required (checked by `lcfhir/validate.py`) |
+| `observation-de-vitalsign-koerpergewicht` / `-koerpertemperatur` | weight and temperature Observations | LOINC `29463-7` / `8310-5` plus SNOMED CT `27113001` / `276885007` from the required German ValueSets; UCUM |
+
+`tests/fhir-negative/` holds deliberately broken resources (ICD-10-GM without version, weight with an invalid
+SNOMED CT code); the validator workflow fails if they are ever accepted.
+
 ## Mapping: data element → resource → coding
 
 | Data element | Resource (profile) | Coding |
 |---|---|---|
-| Patient, KVNR, language | `Patient` (Patient-uv-ips) | identifier system `http://fhir.de/sid/gkv/kvid-10`, type `KVZ10`; BCP-47 `de` |
-| Bipolar I disorder in remission | `Condition` (Condition-uv-ips) | SNOMED CT `371596008` + ICD-10-GM `F31.7` (version 2026) |
-| Lithium therapy (what the patient takes) | `MedicationStatement` (MedicationStatement-uv-ips) | SNOMED CT `765613007` · WHO ATC `N05AN01` · BfArM ATC `N05AN01` · dose UCUM `mg` · route SNOMED `26643006` |
+| Patient, KVNR, language | `Patient` (lithium-companion-patient-de = Patient-uv-ips + `identifier-kvid-10`) | identifier system `http://fhir.de/sid/gkv/kvid-10`, type `KVZ10`; BCP-47 `de` |
+| Bipolar I disorder in remission | `Condition` (lithium-companion-condition-de = Condition-uv-ips + `CodingICD10GM`) | SNOMED CT `371596008` + ICD-10-GM `F31.7` (version 2026) |
+| Lithium therapy (what the patient takes) | `MedicationStatement` (MedicationStatement-uv-ips) | SNOMED CT `765613007` · WHO ATC `N05AN01` · BfArM ATC `N05AN01` (version 2026, `CodingATC`) · dose UCUM `mg` · route SNOMED `26643006` |
 | New prescription / dose change | `MedicationRequest` | same codes; `reasonReference` → the lithium Observation |
 | Each dose taken | `MedicationAdministration` | same codes; `effectiveDateTime` = dose time |
 | Lithium level **with trough timing** | `Observation` (laboratory) | LOINC `14334-7`, UCUM `mmol/L`; component LOINC `29637-6` (time of last dose), local `hours-since-last-dose` (h), local `trough-status` |

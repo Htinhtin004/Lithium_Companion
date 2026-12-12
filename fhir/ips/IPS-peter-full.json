@@ -225,7 +225,7 @@
         "id": "peter",
         "meta": {
           "profile": [
-            "http://hl7.org/fhir/uv/ips/StructureDefinition/Patient-uv-ips"
+            "https://lithium-companion.example/fhir/StructureDefinition/lithium-companion-patient-de"
           ]
         },
         "identifier": [
@@ -286,7 +286,7 @@
         "id": "peter-bipolar",
         "meta": {
           "profile": [
-            "http://hl7.org/fhir/uv/ips/StructureDefinition/Condition-uv-ips"
+            "https://lithium-companion.example/fhir/StructureDefinition/lithium-companion-condition-de"
           ]
         },
         "clinicalStatus": {
@@ -410,7 +410,8 @@
             {
               "system": "http://fhir.de/CodeSystem/bfarm/atc",
               "code": "N05AN01",
-              "display": "Lithium"
+              "display": "Lithium",
+              "version": "2026"
             }
           ],
           "text": "Lithium carbonate 400 mg prolonged-release tablet"
