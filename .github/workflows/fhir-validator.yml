@@ -3,7 +3,7 @@ name: HL7 FHIR Validator
 on:
   push:
     branches: [main]
-    paths: ["fhir/**", "lcfhir/**", "tests/fhir-negative/**"]
+    paths: ["fhir/**", "lcfhir/**", "tests/fhir-negative/**", ".github/workflows/fhir-validator.yml"]
   schedule:
     - cron: "0 5 * * 1"
   workflow_dispatch:
