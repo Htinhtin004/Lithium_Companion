@@ -64,6 +64,29 @@ curl "http://localhost:8080/fhir/Observation?patient=anna&code=http://loinc.org|
 curl "http://localhost:8080/fhir/Patient/anna/\$summary?withhold-diagnosis=true"
 ```
 
+### Role-based access (optional)
+
+Start the server with `--auth` and every `/fhir` request except `/fhir/metadata` needs a bearer token.
+Each demo token stands for one role with SMART on FHIR v2 scopes ([server/auth.py](server/auth.py)):
+
+| Token | Role | Scopes | What it shows |
+|---|---|---|---|
+| `demo-patient-anna` | patient | `patient/*.rs`, `patient/Observation.cu`, … | Anna sees and logs only her own data, incl. "who looked" |
+| `demo-clinician-weber` | clinician | `user/*.cruds` | full access for the treating psychiatrist |
+| `demo-pharmacist` | pharmacist | `user/MedicationStatement.rs`, `user/Observation.rs`, … (no `Condition`) | medicines and levels, never the diagnosis; `$summary` is always withheld |
+| `demo-lab-system` | lab system | `system/Observation.cu`, `system/Provenance.c`, … | posts results, cannot browse records |
+
+```bash
+python server/fhir_server.py --auth
+curl -H "Authorization: Bearer demo-pharmacist" "http://localhost:8080/fhir/Condition?patient=anna"   # 403
+curl -H "Authorization: Bearer demo-pharmacist" "http://localhost:8080/fhir/Patient/anna/\$summary"   # no diagnosis
+python tools/lab_feed.py --value 1.1 --token demo-lab-system
+```
+
+No token or an unknown one gives `401`; a valid token without the right scope, or data of another patient,
+gives `403`, and the denied attempt is written as an `AuditEvent` (outcome `4`). The web app talks to the
+server without a token, so run the live demo without `--auth`.
+
 ## Tests and validation
 
 ```bash
@@ -104,7 +127,8 @@ tests/          Python tests, Node runner for the JavaScript tests, fhir-negativ
 ## Limitations (honest list)
 
 * Thresholds and Twin parameters are literature-based design proposals, not clinically validated.
-* The demo server has no authentication and is meant for `localhost` only.
+* The demo server's authentication (`--auth`) uses fixed demo tokens, not a real OAuth 2 / SMART authorization
+  server, and runs without TLS; it is meant for `localhost` only.
 * Real integration would use SMART on FHIR, the German TI (ePA, E-Rezept, KIM) and an MDR conformity assessment.
 
 ## License

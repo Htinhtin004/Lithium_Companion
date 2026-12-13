@@ -22,7 +22,27 @@
   audited and shown to the patient).
 * Medical Device Regulation: rules that recommend actions would make the software a medical device
   (MDR class IIa likely) — needs clinical validation, risk management (ISO 14971) and IEC 62304.
-* The prototype server is for local demos only: no authentication, binds to `127.0.0.1` by default.
+* The prototype server is for local demos only and binds to `127.0.0.1` by default.
+
+### What the prototype server already enforces (`--auth`)
+
+* **Authentication:** every `/fhir` request except `/fhir/metadata` needs `Authorization: Bearer <token>`;
+  missing or unknown tokens get `401` with a `WWW-Authenticate: Bearer` header.
+* **Role-based access with SMART on FHIR v2 scopes** ([server/auth.py](../server/auth.py)):
+  * *patient* (`patient/*.rs`, `patient/Observation.cu`, …) — only Anna's own compartment. Searches are filtered,
+    reads and writes of another patient's data get `403`, and an update is checked against the stored version,
+    so the subject cannot be rewritten to take over someone else's record.
+  * *clinician* (`user/*.cruds`) — full access for the treating psychiatrist.
+  * *pharmacist* — medicines, allergies and lab values, **no `Condition` scope**: diagnosis searches get `403`
+    and `$summary` is always produced with the diagnosis withheld (data minimisation enforced by the server,
+    not only by the app).
+  * *lab system* (`system/Observation.cu`, `system/Provenance.c`, …) — writes results, cannot browse records.
+* **Accountability:** the `AuditEvent` agent is now the authenticated user (`Practitioner/dr-weber`,
+  `Organization/apotheke-am-markt`, …) instead of a self-reported header, and denied attempts are recorded too
+  (`outcome = 4`), so Anna's "who looked at my data" also shows who *tried*.
+* **Known gaps:** tokens are fixed demo values (no OAuth 2 flow, no expiry, no refresh), there is no TLS, and
+  scopes are not yet derived from Anna's `Consent` at request time. A production system would issue
+  short-lived tokens from a SMART authorization server whose scopes follow the Consent.
 
 ## Ethics
 
