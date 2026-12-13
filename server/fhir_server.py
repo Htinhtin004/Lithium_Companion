@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Lithium Companion demo FHIR R4 server (Python standard library only).
 
-  python server/fhir_server.py [--port 8080] [--host 127.0.0.1] [--empty]
+  python server/fhir_server.py [--port 8080] [--host 127.0.0.1] [--empty] [--auth]
 
 Serves the web app at http://localhost:8080/ and a FHIR R4 REST API at /fhir:
   GET    /fhir/metadata                      CapabilityStatement
@@ -17,6 +17,13 @@ Serves the web app at http://localhost:8080/ and a FHIR R4 REST API at /fhir:
 Every read of patient data writes an AuditEvent (who looked), using the
 X-Requesting-Agent header as the agent display. Data is held in memory and is
 pseudonymous demo data only. Not for production use.
+
+With --auth every /fhir request except /fhir/metadata needs an
+"Authorization: Bearer <token>" header. Each demo token stands for a role
+(patient, clinician, pharmacist, lab system) with SMART on FHIR scopes; see
+server/auth.py. Missing or unknown token: 401. Valid token, but no scope for
+the interaction or the data belongs to another patient: 403, and the denied
+attempt is recorded as an AuditEvent too.
 """
 import argparse
 import copy
@@ -35,8 +42,10 @@ ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path.insert(0, ROOT)
 
 from lcfhir import conformance, ips, model, validate  # noqa: E402
+from server import auth  # noqa: E402
 
 FHIR_JSON = "application/fhir+json; charset=utf-8"
+AUDIT_ACTIONS = {"create": "C", "read": "R", "update": "U", "delete": "D", "search": "E"}
 APP_DIR = os.path.join(ROOT, "app")
 ID_RE = re.compile(r"^[A-Za-z0-9\-\.]{1,64}$")
 PATIENT_LINKS = ("subject", "patient")
@@ -134,6 +143,8 @@ class FhirHandler(SimpleHTTPRequestHandler):
     server_version = "LithiumCompanionFHIR/2.0"
     store = None
     base_url = "http://localhost:8080/fhir"
+    auth_required = False
+    user = None
 
     def __init__(self, *args, **kwargs):
         super().__init__(*args, directory=APP_DIR, **kwargs)
@@ -144,7 +155,7 @@ class FhirHandler(SimpleHTTPRequestHandler):
 
     def end_headers(self):
         self.send_header("Access-Control-Allow-Origin", "*")
-        self.send_header("Access-Control-Allow-Headers", "Content-Type, Accept, X-Requesting-Agent")
+        self.send_header("Access-Control-Allow-Headers", "Content-Type, Accept, Authorization, X-Requesting-Agent")
         self.send_header("Access-Control-Allow-Methods", "GET, POST, PUT, DELETE, OPTIONS")
         self.send_header("Access-Control-Expose-Headers", "Location, ETag")
         self.send_header("X-Content-Type-Options", "nosniff")
@@ -178,8 +189,12 @@ class FhirHandler(SimpleHTTPRequestHandler):
         parts = [p for p in url.path[len("/fhir"):].split("/") if p]
         return parts, parse_qs(url.query)
 
-    def audit(self, action, what):
-        agent = self.headers.get("X-Requesting-Agent") or "Unidentified client"
+    def audit(self, action, what, result="0"):
+        """Record an AuditEvent. result "0" = success, "4" = minor failure (access denied)."""
+        if self.user:
+            who = {"reference": self.user.reference, "display": self.user.display}
+        else:
+            who = {"display": (self.headers.get("X-Requesting-Agent") or "Unidentified client")[:120]}
         event = {
             "resourceType": "AuditEvent",
             "id": str(uuid.uuid4()),
@@ -187,12 +202,48 @@ class FhirHandler(SimpleHTTPRequestHandler):
                      "display": "RESTful Operation"},
             "action": action,
             "recorded": now(),
-            "outcome": "0",
-            "agent": [{"who": {"display": agent[:120]}, "requestor": True}],
+            "outcome": result,
+            "agent": [{"who": who, "requestor": True}],
             "source": {"observer": {"reference": "Device/lithium-companion-app"}},
             "entity": [{"what": {"reference": w}} for w in what[:20]],
         }
         self.store.put(event)
+
+    # ---- access control (only active with --auth) ---------------------------
+    def authenticate(self):
+        """Look up the bearer token. Returns False after sending 401 if it is missing or unknown."""
+        self.user = None
+        if not self.auth_required:
+            return True
+        self.user = auth.authenticate(self.headers.get("Authorization"))
+        if self.user is None:
+            self.send_json(401, outcome("error", "login", "missing or invalid bearer token"),
+                           {"WWW-Authenticate": 'Bearer realm="lithium-companion", error="invalid_token"'})
+            return False
+        return True
+
+    def may(self, interaction, res):
+        """True if the current user may do `interaction` on `res` (always True without --auth)."""
+        if self.user is None:
+            return True
+        return auth.allowed(self.user, interaction, res, _patient_of, self.store.get)[0]
+
+    def permit(self, interaction, res):
+        """Like may(), but sends 403 and audits the denied attempt when access is refused."""
+        if self.user is None:
+            return True
+        ok, reason = auth.allowed(self.user, interaction, res, _patient_of, self.store.get)
+        if not ok:
+            self.forbid(interaction, reason, res)
+        return ok
+
+    def forbid(self, interaction, reason, res=None):
+        what = []
+        if res is not None:
+            pid = auth.compartment(res, _patient_of, self.store.get)
+            what = ["Patient/%s" % pid] if pid else ["%s/%s" % (res["resourceType"], res.get("id", ""))]
+        self.audit(AUDIT_ACTIONS[interaction], what, result="4")
+        self.send_json(403, outcome("error", "forbidden", "%s: %s" % (self.user.role, reason)))
 
     # ---- verbs ------------------------------------------------------------
     def do_OPTIONS(self):
@@ -206,6 +257,8 @@ class FhirHandler(SimpleHTTPRequestHandler):
         try:
             if parts == ["metadata"]:
                 return self.send_json(200, conformance.capability_statement())
+            if not self.authenticate():
+                return None
             if len(parts) == 3 and parts[0] == "Patient" and parts[2] == "$summary":
                 return self.summary(parts[1], query)
             if len(parts) == 1:
@@ -214,6 +267,8 @@ class FhirHandler(SimpleHTTPRequestHandler):
                 res = self.store.get(parts[0], parts[1])
                 if not res:
                     return self.send_json(404, outcome("error", "not-found", "%s/%s not found" % tuple(parts)))
+                if not self.permit("read", res):
+                    return None
                 if _patient_of(res):
                     self.audit("R", ["%s/%s" % tuple(parts)])
                 return self.send_json(200, res, {"ETag": 'W/"%s"' % res["meta"]["versionId"]})
@@ -225,6 +280,8 @@ class FhirHandler(SimpleHTTPRequestHandler):
         parts, _ = self.fhir_path()
         if parts is None:
             return self.send_json(404, outcome("error", "not-found", "not found"))
+        if not self.authenticate():
+            return None
         try:
             body = self.read_body()
         except (ValueError, json.JSONDecodeError) as exc:
@@ -236,24 +293,42 @@ class FhirHandler(SimpleHTTPRequestHandler):
         if len(parts) != 1 or parts[0] != body["resourceType"]:
             return self.send_json(400, outcome("error", "invalid", "resourceType does not match the URL"))
         body["id"] = str(uuid.uuid4())
+        if not self.permit("create", body):
+            return None
         return self.write(body, created_status=201)
 
     def do_PUT(self):
         parts, _ = self.fhir_path()
         if parts is None or len(parts) != 2:
             return self.send_json(400, outcome("error", "invalid", "PUT expects /fhir/{type}/{id}"))
+        if not self.authenticate():
+            return None
         try:
             body = self.read_body()
         except (ValueError, json.JSONDecodeError) as exc:
             return self.send_json(400, outcome("error", "structure", str(exc)))
         if body["resourceType"] != parts[0] or body.get("id") != parts[1]:
             return self.send_json(400, outcome("error", "invalid", "resourceType/id do not match the URL"))
+        existing = self.store.get(*parts)
+        # An update must be allowed on the stored version too, so a patient cannot take over
+        # someone else's resource by rewriting its subject.
+        if existing and not self.permit("update", existing):
+            return None
+        if not self.permit("update" if existing else "create", body):
+            return None
         return self.write(body)
 
     def do_DELETE(self):
         parts, _ = self.fhir_path()
         if parts is None or len(parts) != 2:
             return self.send_json(400, outcome("error", "invalid", "DELETE expects /fhir/{type}/{id}"))
+        if not self.authenticate():
+            return None
+        existing = self.store.get(*parts)
+        if existing and not self.permit("delete", existing):
+            return None
+        if not existing and self.user and not self.user.can("delete", parts[0]):
+            return self.forbid("delete", "no scope grants delete on %s" % parts[0])
         self.store.delete(*parts)
         return self.send_json(200, outcome("information", "informational", "deleted"))
 
@@ -275,13 +350,16 @@ class FhirHandler(SimpleHTTPRequestHandler):
         return self.send_json(status, saved, {"Location": loc, "ETag": 'W/"%s"' % saved["meta"]["versionId"]})
 
     def search(self, rtype, query):
+        if self.user and not self.user.can("search", rtype):
+            return self.forbid("search", "no scope grants search on %s" % rtype)
         count = int((query.pop("_count", ["500"]) or ["500"])[0])
         results = []
         for res in self.store.all(rtype):
             ok = _matches(res, query)
             if ok is None:
                 return self.send_json(400, outcome("error", "not-supported", "unsupported search parameter"))
-            if ok:
+            # With a patient/ scope, results outside the patient's own compartment are left out.
+            if ok and self.may("search", res):
                 results.append(res)
         results.sort(key=lambda r: r.get("meta", {}).get("lastUpdated", ""), reverse=True)
         results = results[:max(0, min(count, 1000))]
@@ -298,9 +376,15 @@ class FhirHandler(SimpleHTTPRequestHandler):
 
     def summary(self, pid, query):
         resources = self.store.all()
-        if not any(r["resourceType"] == "Patient" and r["id"] == pid for r in resources):
+        patient = next((r for r in resources if r["resourceType"] == "Patient" and r["id"] == pid), None)
+        if patient is None:
             return self.send_json(404, outcome("error", "not-found", "Patient/%s not found" % pid))
+        if not self.permit("read", patient):
+            return None
         withhold = (query.get("withhold-diagnosis") or ["false"])[0].lower() == "true"
+        # A role without Condition access (the pharmacy) always gets the summary without diagnoses.
+        if self.user and not self.user.can("read", "Condition"):
+            withhold = True
         bundle = ips.build(resources, pid, now(), withhold_diagnosis=withhold)
         self.audit("R", ["Patient/%s" % pid])
         return self.send_json(200, bundle)
@@ -317,6 +401,13 @@ class FhirHandler(SimpleHTTPRequestHandler):
                 continue
             if method == "POST":
                 res = dict(res, id=str(uuid.uuid4()))
+            if self.user:
+                existing = self.store.get(res["resourceType"], str(res.get("id", ""))) if method == "PUT" else None
+                checks = [("update", existing), ("update", res)] if existing else [("create", res)]
+                for interaction, target in checks:
+                    if not self.may(interaction, target):
+                        return self.forbid(interaction, "bundle entry %s/%s not allowed" % (
+                            res["resourceType"], res.get("id", "")), target)
             problems = self.check(res)
             prepared.append((res, None, "; ".join(problems)) if problems else (res, None, None))
         if is_tx and any(p[1] or p[2] for p in prepared):
@@ -344,11 +435,11 @@ def load_seed(store, rebase=True):
     return len(store.all())
 
 
-def make_server(host="127.0.0.1", port=8080, empty=False, rebase=True):
+def make_server(host="127.0.0.1", port=8080, empty=False, rebase=True, require_auth=False):
     store = Store()
     if not empty:
         load_seed(store, rebase)
-    handler = type("Handler", (FhirHandler,), {"store": store,
+    handler = type("Handler", (FhirHandler,), {"store": store, "auth_required": require_auth,
                                                "base_url": "http://%s:%d/fhir" % (
                                                    "localhost" if host in ("127.0.0.1", "0.0.0.0") else host, port)})
     return ThreadingHTTPServer((host, port), handler), store
@@ -361,11 +452,20 @@ def main():
     parser.add_argument("--empty", action="store_true", help="start without the demo seed data")
     parser.add_argument("--no-rebase", action="store_true",
                         help="keep the original demo dates (anchored on %s)" % model.DEMO_TODAY)
+    parser.add_argument("--auth", action="store_true",
+                        help="require a bearer token with SMART scopes on every /fhir request (demo tokens)")
     args = parser.parse_args()
-    httpd, store = make_server(args.host, args.port, args.empty, rebase=not args.no_rebase)
+    httpd, store = make_server(args.host, args.port, args.empty, rebase=not args.no_rebase,
+                               require_auth=args.auth)
     print("Lithium Companion FHIR server: %d resources loaded" % len(store.all()))
     print("  App:  http://localhost:%d/" % args.port)
     print("  FHIR: http://localhost:%d/fhir/metadata" % args.port)
+    if args.auth:
+        print("  Auth: on. Send 'Authorization: Bearer <token>' with one of these demo tokens:")
+        for token, info in auth.DEMO_USERS.items():
+            print("    %-22s %-11s %s" % (token, info["role"], " ".join(info["scopes"])))
+    else:
+        print("  Auth: off (start with --auth to require role-based tokens)")
     print("Press Ctrl+C to stop.")
     try:
         httpd.serve_forever()

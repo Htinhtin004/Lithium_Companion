@@ -4,6 +4,7 @@
   python tools/lab_feed.py --value 0.72                  # Anna, valid trough
   python tools/lab_feed.py --value 1.1 --patient anna    # the "risky week" result
   python tools/lab_feed.py --server http://hapi.example/fhir --value 0.7
+  python tools/lab_feed.py --value 0.72 --token demo-lab-system   # server started with --auth
 
 The script reads the patient's last MedicationAdministration from the server,
 stamps the time of last dose (LOINC 29637-6) and the derived hours and trough
@@ -59,7 +60,11 @@ def main():
     p.add_argument("--sampled", help="sample time (ISO 8601 with offset); default: 12 h 05 min after the "
                                      "last dose (a correctly timed trough)")
     p.add_argument("--now", action="store_true", help="use the current time as sample time")
+    p.add_argument("--token", help="bearer token, needed when the server runs with --auth "
+                                   "(demo lab token: demo-lab-system)")
     args = p.parse_args()
+    if args.token:
+        HEADERS["Authorization"] = "Bearer " + args.token
 
     server = args.server.rstrip("/")
     dose = last_dose(server, args.patient)
